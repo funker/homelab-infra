@@ -1,0 +1,6 @@
+---
+docker_host_log_max_size: 10m
+docker_host_log_max_file: 3
+# Compose-Projekt auf dem Host (Repo funker/docker)
+docker_host_compose_dir: /home/jan/docker
+docker_host_compose_owner: jan

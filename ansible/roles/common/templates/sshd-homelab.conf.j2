@@ -1,0 +1,5 @@
+# Verwaltet von Ansible (homelab-infra, Rolle common)
+PubkeyAuthentication yes
+PasswordAuthentication {{ 'yes' if common_ssh_password_auth else 'no' }}
+KbdInteractiveAuthentication no
+PermitRootLogin {{ common_ssh_permit_root_login }}

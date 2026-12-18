@@ -1,0 +1,6 @@
+---
+# Übernommen aus dem früheren Playbook user-environment.yml
+dotfiles_user: jan
+dotfiles_repo: https://github.com/funker/dotfiles.git
+dotfiles_tools: [git, stow, fastfetch]
+dotfiles_starship: true

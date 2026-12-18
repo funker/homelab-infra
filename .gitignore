@@ -62,3 +62,12 @@ crash.*.log
 # Log files
 *.log
 
+
+
+### Neu (iac-grundgeruest)
+ansible/collections/
+# entschlüsselte Hilfsdateien
+*.dec
+*.decrypted.*
+.envrc.local
+ansible/.ansible/

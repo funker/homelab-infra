@@ -1,0 +1,6 @@
+---
+- name: Docker-Hosts konfigurieren
+  hosts: docker
+  become: true
+  roles:
+    - docker_host

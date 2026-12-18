@@ -1,0 +1,36 @@
+---
+# Compose-Stacks auf den Docker-Hosts aktualisieren: Repo per fast-forward
+# ziehen und "docker compose up -d". Bricht ab, wenn das Repo auf dem Host
+# lokale Änderungen hat, damit nichts überschrieben wird.
+- name: Compose-Stacks ausrollen
+  hosts: docker
+  become: true
+  tasks:
+    - name: Lokale Änderungen im Compose-Repo prüfen  # noqa: command-instead-of-module
+      ansible.builtin.command:
+        cmd: git status --porcelain
+        chdir: "{{ docker_host_compose_dir }}"
+      become: true
+      become_user: "{{ docker_host_compose_owner }}"
+      register: compose_git_status
+      changed_when: false
+
+    - name: Abbrechen bei lokalen Änderungen
+      ansible.builtin.assert:
+        that: compose_git_status.stdout | length == 0
+        fail_msg: "{{ docker_host_compose_dir }} hat nicht committete Änderungen:\n{{ compose_git_status.stdout }}"
+
+    - name: Repo aktualisieren (nur fast-forward)  # noqa: command-instead-of-module
+      ansible.builtin.command:
+        cmd: git pull --ff-only
+        chdir: "{{ docker_host_compose_dir }}"
+      become: true
+      become_user: "{{ docker_host_compose_owner }}"
+      register: compose_git_pull
+      changed_when: "'Already up to date' not in compose_git_pull.stdout"
+
+    - name: Stacks starten bzw. aktualisieren
+      community.docker.docker_compose_v2:
+        project_src: "{{ docker_host_compose_dir }}"
+        state: present
+        pull: missing

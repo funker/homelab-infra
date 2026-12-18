@@ -1,0 +1,14 @@
+---
+- name: Docker-Daemon neu starten
+  ansible.builtin.systemd_service:
+    name: docker
+    state: restarted
+  when: docker_host_restart_on_change | bool
+
+- name: Hinweis Neustart
+  ansible.builtin.debug:
+    msg: >-
+      daemon.json wurde geändert. Wirksam erst nach Neustart des Docker-Daemons
+      und Neuerzeugen der Container (docker compose up -d --force-recreate).
+  listen: Docker-Daemon neu starten
+  when: not (docker_host_restart_on_change | bool)

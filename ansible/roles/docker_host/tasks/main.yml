@@ -1,0 +1,35 @@
+---
+- name: Docker aus dem offiziellen Repo installieren
+  when: docker_host_install
+  block:
+    - name: Docker-Repo eintragen
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: "https://download.docker.com/linux/{{ ansible_distribution | lower }}"
+        suites: "{{ ansible_distribution_release }}"
+        components: stable
+        signed_by: "https://download.docker.com/linux/{{ ansible_distribution | lower }}/gpg"
+    - name: Docker-Pakete installieren
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+- name: Log-Limit in daemon.json
+  ansible.builtin.template:
+    src: daemon.json.j2
+    dest: /etc/docker/daemon.json
+    mode: "0644"
+  notify: Docker-Daemon neu starten
+
+- name: Docker läuft und startet beim Booten
+  ansible.builtin.systemd_service:
+    name: docker
+    state: started
+    enabled: true

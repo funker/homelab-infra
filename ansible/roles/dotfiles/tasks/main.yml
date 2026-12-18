@@ -1,0 +1,29 @@
+---
+- name: Werkzeuge installieren
+  ansible.builtin.apt:
+    name: "{{ dotfiles_tools }}"
+    state: present
+
+- name: Starship installieren
+  when: dotfiles_starship
+  ansible.builtin.shell: set -o pipefail && curl -sS https://starship.rs/install.sh | sh -s -- --yes
+  args:
+    executable: /bin/bash
+    creates: /usr/local/bin/starship
+
+- name: Dotfiles-Repo klonen  # noqa: latest[git]
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  ansible.builtin.git:
+    repo: "{{ dotfiles_repo }}"
+    dest: "/home/{{ dotfiles_user }}/dotfiles"
+    update: false
+
+- name: Dotfiles verlinken (stow)
+  become: true
+  become_user: "{{ dotfiles_user }}"
+  ansible.builtin.command:
+    cmd: stow --verbose=1 --target=. --dir=dotfiles .
+    chdir: "/home/{{ dotfiles_user }}"
+  register: dotfiles_stow
+  changed_when: "'LINK' in dotfiles_stow.stderr"

@@ -1,0 +1,10 @@
+---
+docker_host_install: true
+docker_host_log_max_size: 10m
+docker_host_log_max_file: 3
+# Der Docker-Daemon wird bei einer Änderung an daemon.json NICHT automatisch
+# neu gestartet, weil dabei alle Container kurz stoppen. Auf true setzen
+# (z. B. -e docker_host_restart_on_change=true), wenn das gewollt ist.
+docker_host_restart_on_change: false
+docker_host_compose_dir: ""
+docker_host_compose_owner: root

@@ -1,0 +1,9 @@
+---
+# Nur lesend: erreicht Ansible alle Hosts, und mit welchem System?
+- name: Erreichbarkeit und Grunddaten
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Kurzinfo
+      ansible.builtin.debug:
+        msg: "{{ ansible_hostname }} – {{ ansible_distribution }} {{ ansible_distribution_version }} – {{ ansible_virtualization_type | default('?') }}"
