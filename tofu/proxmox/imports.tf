@@ -103,11 +103,6 @@ import {
 }
 
 import {
-  to = proxmox_virtual_environment_container.nimmermehr
-  id = "trick/10065"
-}
-
-import {
   to = proxmox_virtual_environment_container.donald
   id = "trick/10066"
 }
