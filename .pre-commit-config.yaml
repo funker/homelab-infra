@@ -1,0 +1,25 @@
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+        exclude: \.sops\.ya?ml$
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      - id: sops-verschluesselt
+        name: SOPS-Dateien sind verschlüsselt
+        language: system
+        files: (\.sops\.ya?ml|\.sops\.env)$
+        entry: sh -c 'for f in "$@"; do grep -q "sops_version\|sops:" "$f" || { echo "UNVERSCHLÜSSELT: $f"; exit 1; }; done' --
+      - id: tofu-fmt
+        name: tofu fmt
+        language: system
+        files: \.tf$
+        pass_filenames: false
+        entry: tofu fmt -check -recursive tofu

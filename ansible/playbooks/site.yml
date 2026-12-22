@@ -1,22 +1,11 @@
 ---
-- name: Konfiguriere LXC-Container
-  hosts: lxc_hosts
+# Gesamtzustand. Erst immer mit --check --diff laufen lassen.
+- name: Grundkonfiguration aller Linux-Hosts
+  hosts: linux
   become: true
-  gather_facts: yes
+  roles:
+    - common
+    - dotfiles
 
-  tasks:
-    # - name: System aktualisieren
-    #   apt:
-    #     update_cache: yes
-    #     upgrade: dist
-    #     cache_valid_time: 3600
-
-    - name: Basis-Tools installieren
-      apt:
-        name:
-          - htop
-          # - curl
-          # - wget
-          # - vim
-          # - git
-        state: present
+- name: Docker-Hosts
+  ansible.builtin.import_playbook: docker.yml

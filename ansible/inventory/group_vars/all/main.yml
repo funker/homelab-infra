@@ -1,0 +1,8 @@
+---
+homelab_timezone: Europe/Berlin
+homelab_domain: webdesjan.de
+
+# Service-User, mit dem Ansible sich anmeldet (siehe playbooks/bootstrap.yml)
+ansible_service_user: ansible
+# Öffentlicher Schlüssel des Steuerrechners (WSL bzw. Management-LXC)
+ansible_service_pubkey: "{{ lookup('ansible.builtin.file', '~/.ssh/ansible_homelab.pub', errors='warn') | default('', true) }}"

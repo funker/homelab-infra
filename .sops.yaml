@@ -1,0 +1,6 @@
+# SOPS-Regeln. AGE_PUBLIC_KEY ersetzt scripts/setup-steuerrechner.sh durch den
+# öffentlichen age-Schlüssel des Steuerrechners. Der private Schlüssel liegt in
+# ~/.config/sops/age/keys.txt und als Sicherung in LastPass.
+creation_rules:
+  - path_regex: (secrets/.*\.sops\.env|.*\.sops\.ya?ml)$
+    age: AGE_PUBLIC_KEY

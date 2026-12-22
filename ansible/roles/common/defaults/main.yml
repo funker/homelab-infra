@@ -1,0 +1,14 @@
+---
+common_packages:
+  - ca-certificates
+  - curl
+  - git
+  - htop
+  - jq
+  - rsync
+  - vim
+common_journald_max_use: 200M
+common_unattended_upgrades: true
+# sshd: nur Schlüssel. Proxmox-Nodes brauchen root per Key untereinander.
+common_ssh_permit_root_login: prohibit-password
+common_ssh_password_auth: false

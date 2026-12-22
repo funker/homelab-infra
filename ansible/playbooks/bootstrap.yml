@@ -1,0 +1,33 @@
+---
+# Einmalig pro neuem Host: legt den Service-User "ansible" mit Schlüssel und
+# sudo an. Läuft mit einem vorhandenen Login, z. B.:
+#   ansible-playbook playbooks/bootstrap.yml -l vmdocker -e ansible_user=jan
+- name: Ansible-Service-User anlegen
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Schlüssel muss vorhanden sein
+      ansible.builtin.assert:
+        that: ansible_service_pubkey | length > 0
+        fail_msg: "~/.ssh/ansible_homelab.pub fehlt auf dem Steuerrechner (siehe Doku: Steuerrechner)."
+
+    - name: User anlegen
+      ansible.builtin.user:
+        name: "{{ ansible_service_user }}"
+        shell: /bin/bash
+        system: false
+        password: "!"
+
+    - name: SSH-Schlüssel hinterlegen
+      ansible.posix.authorized_key:
+        user: "{{ ansible_service_user }}"
+        key: "{{ ansible_service_pubkey }}"
+        exclusive: true
+
+    - name: Sudo ohne Passwort erlauben
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/{{ ansible_service_user }}"
+        content: "{{ ansible_service_user }} ALL=(ALL) NOPASSWD: ALL\n"
+        mode: "0440"
+        validate: /usr/sbin/visudo -cf %s
