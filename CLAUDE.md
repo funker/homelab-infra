@@ -1,0 +1,18 @@
+# Regeln für dieses Repo
+
+Infrastruktur als Code fürs Homelab: OpenTofu, Ansible, Packer. Aufbau und Befehle stehen in [README.md](README.md).
+
+## Zu Beginn
+
+1. Das Doku-Repo `funker/docs` muss neben diesem Repo liegen (`../docs`). Dort `git pull`, dann `../docs/CLAUDE.md` lesen. Diese Regeln gelten auch hier.
+2. Danach die Seiten in `../docs/iac/` und `../docs/systeme/`, um die es geht.
+
+## Regeln
+
+- **Eine Änderung ist erst fertig, wenn sie im Protokoll in `funker/docs` steht.** Der Eintrag nennt den Commit aus diesem Repo.
+- Erst ansehen, dann ändern: `make plan` und `make check` ändern nichts. `make apply` und `make site` nur mit Jans Ja.
+- Danach die Wirkung am Gerät prüfen, nicht nur die Erfolgsmeldung.
+- Commit-Nachrichten sagen, was und warum.
+- Zugangsdaten nur verschlüsselt mit SOPS. Nie im Klartext, auch nicht im Protokoll.
+- Was hier als Code steht, nicht von Hand am Gerät ändern. Ist es doch passiert, die Änderung hierher übernehmen.
+- Änderungen hier kommen per Pull Request nach `main`. Jan gibt sie frei.
