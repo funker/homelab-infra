@@ -10,6 +10,7 @@ description: Neuen LXC-Container im Proxmox-Cluster planen, anlegen und dokument
 4. **Plan zeigen und auf Jans Ja warten:** Name, ID, Adresse, Node, Kerne, RAM, Platte, Skriptquelle.
 5. **Anlegen.** Mit community-scripts wie in `scripts/mgmt-lxc/1-anlegen.sh` (`mode=generated` und `var_*`). Unprivilegiert, Autostart an.
 6. **Eintragen:** Import-Block in `tofu/proxmox/imports.tf`, Host in `ansible/inventory/hosts.yml`, `Host`-Eintrag in `~/.ssh/config`.
-7. **Dokumentieren** mit dem Skill `doku-schreiben`: Namensschema, `systeme/proxmox.md`, Protokoll.
+7. **Dotfiles einrichten.** Jans Shell-Umgebung gehört auf jede VM und jeden LXC: Rolle `dotfiles`, läuft mit `site.yml` für alle Hosts der Gruppe `linux`.
+8. **Dokumentieren** mit dem Skill `doku-schreiben`: Namensschema, `systeme/proxmox.md`, Protokoll.
 
 Bestehende Gäste dabei nicht verändern.

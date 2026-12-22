@@ -5,6 +5,7 @@
   become: true
   roles:
     - common
+    - dotfiles
 
 - name: Docker-Hosts
   ansible.builtin.import_playbook: docker.yml

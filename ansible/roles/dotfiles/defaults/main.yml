@@ -1,6 +1,11 @@
 ---
-# Übernommen aus dem früheren Playbook user-environment.yml
+# Jans Shell-Umgebung, gilt für jede VM und jeden LXC (Gruppe linux)
 dotfiles_user: jan
 dotfiles_repo: https://github.com/funker/dotfiles.git
-dotfiles_tools: [git, stow, fastfetch]
+dotfiles_tools: [ca-certificates, curl, git, stow]
 dotfiles_starship: true
+dotfiles_fastfetch: true
+# Vom System angelegte Dateien, die den Dotfiles weichen (Sicherung: *.vor-dotfiles)
+dotfiles_replace: [.bashrc, .bash_aliases, .gitconfig]
+dotfiles_fastfetch_url: https://github.com/fastfetch-cli/fastfetch/releases/latest/download
+dotfiles_fastfetch_arch: {x86_64: amd64, aarch64: aarch64}

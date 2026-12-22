@@ -3,6 +3,24 @@
   ansible.builtin.apt:
     name: "{{ dotfiles_tools }}"
     state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Prüfen, ob fastfetch vorhanden ist
+  ansible.builtin.command: which fastfetch
+  register: dotfiles_fastfetch_bin
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# Erst ab Debian 13 und Ubuntu 25.04 im Paketarchiv, deshalb das Paket des Projekts
+- name: Fastfetch installieren
+  when:
+    - dotfiles_fastfetch
+    - dotfiles_fastfetch_bin.rc != 0
+    - ansible_facts['architecture'] in dotfiles_fastfetch_arch
+  ansible.builtin.apt:
+    deb: "{{ dotfiles_fastfetch_url }}/fastfetch-linux-{{ dotfiles_fastfetch_arch[ansible_facts['architecture']] }}.deb"
 
 - name: Starship installieren
   when: dotfiles_starship
@@ -11,19 +29,34 @@
     executable: /bin/bash
     creates: /usr/local/bin/starship
 
-- name: Dotfiles-Repo klonen  # noqa: latest[git]
-  become: true
-  become_user: "{{ dotfiles_user }}"
-  ansible.builtin.git:
-    repo: "{{ dotfiles_repo }}"
-    dest: "/home/{{ dotfiles_user }}/dotfiles"
-    update: false
+- name: Benutzer sicherstellen
+  ansible.builtin.user:
+    name: "{{ dotfiles_user }}"
+    shell: /bin/bash
 
-- name: Dotfiles verlinken (stow)
+- name: Dotfiles einrichten
   become: true
   become_user: "{{ dotfiles_user }}"
-  ansible.builtin.command:
-    cmd: stow --verbose=1 --target=. --dir=dotfiles .
-    chdir: "/home/{{ dotfiles_user }}"
-  register: dotfiles_stow
-  changed_when: "'LINK' in dotfiles_stow.stderr"
+  block:
+    - name: Dotfiles-Repo klonen  # noqa: latest[git]
+      ansible.builtin.git:
+        repo: "{{ dotfiles_repo }}"
+        dest: "/home/{{ dotfiles_user }}/dotfiles"
+        update: false
+
+    - name: Vorgabe-Dateien des Systems beiseitelegen
+      ansible.builtin.shell:
+        cmd: if [ -f "{{ item }}" ] && [ ! -L "{{ item }}" ]; then mv "{{ item }}" "{{ item }}.vor-dotfiles"; echo verschoben; fi
+        chdir: "/home/{{ dotfiles_user }}"
+      loop: "{{ dotfiles_replace }}"
+      register: dotfiles_moved
+      changed_when: "'verschoben' in dotfiles_moved.stdout"
+
+    # --no-folding: sonst wird ~/.local selbst ein Link ins Repo, und
+    # pipx oder Claude Code schreiben ihre Programme dort hinein.
+    - name: Dotfiles verlinken (stow)
+      ansible.builtin.command:
+        cmd: stow --verbose=1 --no-folding --ignore=cloud-init.json --ignore=terminal.json --target=. --dir=dotfiles .
+        chdir: "/home/{{ dotfiles_user }}"
+      register: dotfiles_stow
+      changed_when: "'LINK' in dotfiles_stow.stderr"

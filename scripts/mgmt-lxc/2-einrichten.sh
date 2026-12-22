@@ -121,6 +121,24 @@ docker context inspect vmdocker >/dev/null 2>&1 ||
   docker context create vmdocker --docker "host=ssh://vmdocker" >/dev/null
 USERPART
 
+echo "== Dotfiles (wie Ansible-Rolle dotfiles)"
+apt-get install -y -qq stow
+if ! command -v fastfetch >/dev/null; then
+  curl -fsSLo /tmp/fastfetch.deb "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-${ARCH/arm64/aarch64}.deb"
+  apt-get install -y -qq /tmp/fastfetch.deb
+  rm -f /tmp/fastfetch.deb
+fi
+[ -x /usr/local/bin/starship ] || curl -fsSL https://starship.rs/install.sh | sh -s -- --yes >/dev/null
+sudo -iu "$USER_NAME" bash -s <<'USERPART'
+set -euo pipefail
+[ -d ~/dotfiles ] || git clone -q https://github.com/funker/dotfiles.git ~/dotfiles
+for f in .bashrc .bash_aliases .gitconfig; do
+  if [ -f "$f" ] && [ ! -L "$f" ]; then mv "$f" "$f.vor-dotfiles"; fi
+done
+# --no-folding: sonst wird ~/.local selbst ein Link ins Repo
+stow --no-folding --ignore=cloud-init.json --ignore=terminal.json --target="$HOME" --dir="$HOME/dotfiles" .
+USERPART
+
 echo
 echo "== Versionen"
 sudo -iu "$USER_NAME" bash -s <<'USERPART'
