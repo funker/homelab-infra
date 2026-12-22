@@ -73,6 +73,11 @@ import {
 }
 
 import {
+  to = proxmox_virtual_environment_container.primus
+  id = "tick/10074"
+}
+
+import {
   to = proxmox_virtual_environment_container.unifi
   id = "trick/247"
 }
