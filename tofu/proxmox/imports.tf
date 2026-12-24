@@ -22,16 +22,6 @@ import {
 }
 
 import {
-  to = proxmox_virtual_environment_vm.octoprint
-  id = "trick/240"
-}
-
-import {
-  to = proxmox_virtual_environment_vm.conbee
-  id = "trick/243"
-}
-
-import {
   to = proxmox_virtual_environment_vm.mick
   id = "tick/10010"
 }
