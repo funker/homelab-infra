@@ -10,6 +10,7 @@ Infrastruktur als Code fürs Homelab: OpenTofu, Ansible, Packer. Aufbau und Befe
 ## Regeln
 
 - **Eine Änderung ist erst fertig, wenn sie im Protokoll in `funker/docs` steht.** Der Eintrag nennt den Commit aus diesem Repo.
+- **Das Inventar `ansible/inventory/hosts.yml` enthält alle bekannten Maschinen und bleibt immer aktuell** (Jan, 24.12.2026). Neue, gelöschte, umgezogene oder neu entdeckte Maschinen im selben Zug eintragen, auch wenn sonst nichts an diesem Repo geändert wird.
 - Erst ansehen, dann ändern: `make plan` und `make check` ändern nichts. `make apply` und `make site` nur mit Jans Ja.
 - Danach die Wirkung am Gerät prüfen, nicht nur die Erfolgsmeldung.
 - Commit-Nachrichten sagen, was und warum.

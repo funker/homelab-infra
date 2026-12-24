@@ -27,5 +27,11 @@ git clone git@github.com:funker/homelab-infra.git && cd homelab-infra
 make help
 ```
 
+## Inventar
+
+[`ansible/inventory/hosts.yml`](ansible/inventory/hosts.yml) listet alle bekannten
+Maschinen, auch solche, die Ansible nicht verwaltet. `make ping` und `make site`
+sprechen nur die Verwaltungsgruppen an.
+
 Grundregel: erst `make plan` bzw. `make check` (ändert nichts), dann
 `make apply` bzw. `make site`.

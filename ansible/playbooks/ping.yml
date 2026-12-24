@@ -1,7 +1,7 @@
 ---
 # Nur lesend: erreicht Ansible alle Hosts, und mit welchem System?
 - name: Erreichbarkeit und Grunddaten
-  hosts: all
+  hosts: linux:proxmox_nodes
   gather_facts: true
   tasks:
     - name: Kurzinfo
