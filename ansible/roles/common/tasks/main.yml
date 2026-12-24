@@ -1,4 +1,20 @@
 ---
+- name: Apt-cache auf frieda nutzen
+  when:
+    - common_apt_proxy
+    - ansible_virtualization_role | default('') == 'guest'
+  block:
+    - name: Erkennungsskript ablegen
+      ansible.builtin.copy:
+        src: apt-proxy-detect
+        dest: /usr/local/bin/apt-proxy-detect
+        mode: "0755"
+    - name: Apt-Proxy eintragen
+      ansible.builtin.copy:
+        src: 02-homelab-apt-proxy
+        dest: /etc/apt/apt.conf.d/02-homelab-apt-proxy
+        mode: "0644"
+
 - name: Basis-Pakete installieren
   ansible.builtin.apt:
     name: "{{ common_packages }}"

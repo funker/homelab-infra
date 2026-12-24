@@ -12,3 +12,5 @@ common_unattended_upgrades: true
 # sshd: nur Schlüssel. Proxmox-Nodes brauchen root per Key untereinander.
 common_ssh_permit_root_login: prohibit-password
 common_ssh_password_auth: false
+# apt über den apt-cache auf frieda (nur Gäste im LAN)
+common_apt_proxy: true

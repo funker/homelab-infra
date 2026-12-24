@@ -1,0 +1,3 @@
+---
+# Außerhalb des LAN, erreicht frieda nicht
+common_apt_proxy: false
