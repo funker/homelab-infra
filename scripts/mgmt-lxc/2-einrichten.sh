@@ -157,6 +157,12 @@ Host tammy
 Host daniel
   HostName 10.1.1.73
   User root
+Host am-nas-1
+  HostName 10.1.1.241
+  User jan
+Host am-nas-4
+  HostName 10.1.1.242
+  User jan
 CFG
   chmod 600 ~/.ssh/config
 fi
