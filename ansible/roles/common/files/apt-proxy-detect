@@ -1,0 +1,8 @@
+#!/bin/bash
+# Verwaltet in homelab-infra. apt ruft dieses Skript auf: ist der apt-cache auf
+# frieda erreichbar, läuft apt darüber, sonst direkt.
+if timeout 2 bash -c '</dev/tcp/10.1.1.31/3142' 2>/dev/null; then
+  echo "http://10.1.1.31:3142"
+else
+  echo "DIRECT"
+fi
