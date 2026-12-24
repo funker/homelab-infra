@@ -1,0 +1,57 @@
+# am-nas-1 (Synology, Container Manager). Liegt auf der NAS unter /volume2/docker/services/stash/compose.yaml
+# Anwenden auf der NAS: cd /volume2/docker/services/stash && /usr/local/bin/docker compose up -d
+# Die DSM-Firewall lässt Port 9999 und 2375 nur von vmdocker (10.1.1.102) zu.
+name: stash
+
+services:
+  stash:
+    image: stashapp/stash:v0.32.1
+    container_name: stash
+    restart: always
+    network_mode: host
+    environment:
+      - TZ=Europe/Berlin
+      - STASH_STASH=/data/
+      - STASH_GENERATED=/generated/
+      - STASH_METADATA=/metadata/
+      - STASH_CACHE=/cache/
+      - STASH_PORT=9999
+    volumes:
+      - ./config:/root/.stash
+      - /volume2/private:/data
+      - ./metadata:/metadata
+      - ./cache:/cache
+      - ./blobs:/blobs
+      - ./generated:/generated
+    logging:
+      driver: json-file
+      options:
+        max-file: "10"
+        max-size: 2m
+    labels:
+      - wud.display.name=Stash
+      - wud.tag.include=^v\d+\.\d+\.\d+$$
+
+  # Nur lesend (POST gesperrt): für WUD auf vmdocker und den Beszel-Agent auf der NAS
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.4.2
+    container_name: docker-socket-proxy
+    restart: always
+    environment:
+      - CONTAINERS=1
+      - IMAGES=1
+      - INFO=1
+      - POST=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - 127.0.0.1:2375:2375
+      - 10.1.1.241:2375:2375
+    logging:
+      driver: json-file
+      options:
+        max-file: "3"
+        max-size: 2m
+    labels:
+      - wud.display.name=Docker Socket Proxy (am-nas-1)
+      - wud.tag.include=^v\d+\.\d+\.\d+$$
