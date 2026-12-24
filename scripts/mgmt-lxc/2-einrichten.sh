@@ -148,11 +148,13 @@ set -euo pipefail
 mkdir -p ~/.config/systemd/user
 cat >~/.config/systemd/user/claude-remote-control.service <<'UNIT'
 [Unit]
-Description=Claude Code Remote Control
+Description=Claude Code Remote Control (primus)
 StartLimitIntervalSec=0
 
 [Service]
 WorkingDirectory=%h/homelab-infra
+# sonst finden Sitzungen ansible und claude nicht
+Environment=PATH=%h/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 ExecStart=%h/.local/bin/claude remote-control --name primus --spawn=same-dir
 Restart=on-failure
 RestartSec=30
