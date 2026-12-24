@@ -114,6 +114,9 @@ Host pihole
 Host pbs
   HostName 10.1.1.5
   User root
+Host donald
+  HostName 10.1.1.66
+  User root
 CFG
   chmod 600 ~/.ssh/config
 fi

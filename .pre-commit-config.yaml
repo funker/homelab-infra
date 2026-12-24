@@ -16,7 +16,8 @@ repos:
         name: SOPS-Dateien sind verschlüsselt
         language: system
         files: (\.sops\.ya?ml|\.sops\.env)$
-        entry: sh -c 'for f in "$@"; do grep -q "sops_version\|sops:" "$f" || { echo "UNVERSCHLÜSSELT: $f"; exit 1; }; done' --
+        entry: >-
+          sh -c 'for f in "$@"; do grep -q "sops_version\|sops:" "$f" || { echo "UNVERSCHLÜSSELT: $f"; exit 1; }; done' --
       - id: tofu-fmt
         name: tofu fmt
         language: system
