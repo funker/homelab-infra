@@ -139,6 +139,32 @@ done
 stow --no-folding --ignore=cloud-init.json --ignore=terminal.json --target="$HOME" --dir="$HOME/dotfiles" .
 USERPART
 
+echo "== Remote Control als Dienst"
+# Startet erst nach der einmaligen Anmeldung: claude öffnen und in
+# ~/homelab-infra "claude remote-control" von Hand bestätigen.
+loginctl enable-linger "$USER_NAME"
+sudo -iu "$USER_NAME" bash -s <<'USERPART'
+set -euo pipefail
+mkdir -p ~/.config/systemd/user
+cat >~/.config/systemd/user/claude-remote-control.service <<'UNIT'
+[Unit]
+Description=Claude Code Remote Control
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=%h/homelab-infra
+ExecStart=%h/.local/bin/claude remote-control --name primus --spawn=same-dir
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target
+UNIT
+export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+systemctl --user daemon-reload
+systemctl --user enable claude-remote-control
+USERPART
+
 echo
 echo "== Versionen"
 sudo -iu "$USER_NAME" bash -s <<'USERPART'
