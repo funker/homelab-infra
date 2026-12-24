@@ -1,0 +1,9 @@
+# Installation auf trick:
+#   Skript nach /usr/local/sbin/, beide Units nach /etc/systemd/system/,
+#   dann: systemctl daemon-reload && systemctl enable --now unifi-backup-kopieren.timer
+[Unit]
+Description=UniFi-Backups von donald auf die Synology kopieren
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/unifi-backup-kopieren.sh
