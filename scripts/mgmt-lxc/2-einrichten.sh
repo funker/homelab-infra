@@ -121,6 +121,42 @@ Host donald
 Host oracleolaf
   HostName 144.24.185.56
   User jan
+Host victor
+  HostName 10.1.1.32
+  User root
+Host thomas
+  HostName 10.1.1.62
+  User root
+Host pammy
+  HostName 10.1.1.71
+  User root
+Host newton
+  HostName 10.1.1.240
+  User root
+Host frieda
+  HostName 10.1.1.31
+  User root
+Host millie
+  HostName 10.1.1.42
+  User root
+Host ludwig
+  HostName 10.1.1.63
+  User root
+Host helferlein
+  HostName 10.1.1.64
+  User root
+Host alfons
+  HostName 10.1.1.67
+  User root
+Host elias
+  HostName 10.1.1.68
+  User root
+Host tammy
+  HostName 10.1.1.72
+  User root
+Host daniel
+  HostName 10.1.1.73
+  User root
 CFG
   chmod 600 ~/.ssh/config
 fi
