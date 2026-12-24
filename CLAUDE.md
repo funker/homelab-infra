@@ -7,6 +7,20 @@ Infrastruktur als Code fürs Homelab: OpenTofu, Ansible, Packer. Aufbau und Befe
 1. Das Doku-Repo `funker/docs` muss neben diesem Repo liegen (`../docs`). Dort `git pull`, dann `../docs/CLAUDE.md` lesen. Diese Regeln gelten auch hier.
 2. Danach die Seiten in `../docs/iac/` und `../docs/systeme/`, um die es geht.
 
+## Nachsehen: zuerst die Lese-Zugänge
+
+Proxmox-Cluster (tick, trick, QDevice track), Docker-Dienste samt Traefik auf vmdocker, DNS mit Pi-hole (Technitium im Aufbau). Alle Maschinen: `ansible/inventory/hosts.yml`.
+
+| System | Nur lesen über |
+|---|---|
+| Proxmox | MCP-Server `proxmox` (Token `mcp@pve!readonly`) |
+| Docker | `curl http://127.0.0.1:2375/containers/json` (Dienst `docker-tunnel`) |
+| Traefik | `source ~/.homelab.env; curl "$TRAEFIK_URL/api/http/routers"` |
+| Technitium | `source ~/.homelab.env`, API mit `$TECHNITIUM_TOKEN` (Token fehlt noch) |
+| Home Assistant | Connector (kann auch schreiben) |
+
+SSH (`ssh tick`, `ssh vmdocker` …) hat volle Rechte. Damit nur ändern, was beauftragt ist. Einrichtung: [scripts/mgmt-lxc/lesezugang](scripts/mgmt-lxc/lesezugang/README.md).
+
 ## Regeln
 
 - **Eine Änderung ist erst fertig, wenn sie im Protokoll in `funker/docs` steht.** Der Eintrag nennt den Commit aus diesem Repo.

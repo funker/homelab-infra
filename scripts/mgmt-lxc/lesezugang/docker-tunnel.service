@@ -1,0 +1,13 @@
+[Unit]
+Description=SSH-Tunnel zum nur lesenden docker-socket-proxy auf vmdocker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=jan
+ExecStart=/usr/bin/ssh -F /dev/null -N -i /home/jan/.ssh/id_ed25519_tunnel -o IdentitiesOnly=yes -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:2375:127.0.0.1:2378 claude-tunnel@10.1.1.102
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
