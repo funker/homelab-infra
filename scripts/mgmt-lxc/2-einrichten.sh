@@ -117,6 +117,10 @@ Host pbs
 Host donald
   HostName 10.1.1.66
   User root
+# oeffentliche Adresse: auf der NetBird-Adresse antwortet NetBirds SSH-Server
+Host oracleolaf
+  HostName 144.24.185.56
+  User jan
 CFG
   chmod 600 ~/.ssh/config
 fi
