@@ -1,0 +1,21 @@
+# Nur lesender Docker-Zugang für Claude auf primus (POST=0), nur über SSH-Tunnel.
+# Der andere socket-proxy (127.0.0.1:2375, POST=1) gehört zum Haupt-Stack.
+name: claude-socket-proxy
+services:
+  claude-socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    container_name: claude-socket-proxy
+    restart: unless-stopped
+    security_opt:
+      - label=disable
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      INFO: 1
+      NETWORKS: 1
+      VOLUMES: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "127.0.0.1:2378:2375"

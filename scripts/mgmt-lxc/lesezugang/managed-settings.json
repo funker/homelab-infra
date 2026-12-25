@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["mcp__proxmox", "mcp__context7"],
+    "disableBypassPermissionsMode": "disable"
+  }
+}
