@@ -13,6 +13,7 @@ Dokumentation (inkl. Notfall-Anleitung) liegt im Repo
 | `tofu/cloudflare` | DNS-Zone webdesjan.de |
 | `tofu/backend.hcl` | gemeinsamer State-Speicher (Cloudflare R2, verschlüsselt) |
 | `ansible/` | Inventar, Playbooks, Rollen (`common`, `docker_host`, `dotfiles`) |
+| `compose/` | Compose-Dateien für Hosts ohne eigenes Repo (bisher `am-nas-1`) |
 | `packer/` | Debian-13-Template für Proxmox |
 | `secrets/` | mit SOPS/age verschlüsselte Zugangsdaten (`*.sops.env`) |
 | `scripts/` | Einrichtung des Steuerrechners, Cloudflare-Import, Fritzbox lesen per TR-064 (`fritzbox/fritz.py`), Erinnerung ans Protokoll |
