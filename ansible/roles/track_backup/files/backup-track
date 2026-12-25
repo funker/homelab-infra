@@ -1,0 +1,29 @@
+#!/bin/bash
+# Holt die Konfiguration von track als tar.zst. Verwaltet von Ansible
+# (homelab-infra, Rolle track_backup).
+set -euo pipefail
+umask 077
+
+ziel=${ZIEL:?}
+host=${SSH_HOST:?}
+behalten=${BEHALTEN:?}
+
+tmp=$(mktemp "$ziel/.neu.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+
+timeout 900 ssh -o BatchMode=yes -o ConnectTimeout=20 "$host" 'sudo -n bash -s' \
+  < /usr/local/lib/backup-track/sammeln.sh > "$tmp"
+
+# Erst prüfen, dann als Stand übernehmen
+inhalt=$(tar --zstd -tf "$tmp")
+for pflicht in etc/fstab etc/corosync/qnetd/nssdb/key4.db \
+               backup-info/pakete-manuell.txt backup-info/partitionen.sfdisk; do
+  grep -qxF "$pflicht" <<<"$inhalt" || { echo "Im Archiv fehlt $pflicht" >&2; exit 1; }
+done
+
+neu=$ziel/track-$(date +%F).tar.zst
+mv "$tmp" "$neu"
+echo "Gesichert: $neu ($(stat -c %s "$neu") Bytes, $(wc -l <<<"$inhalt") Einträge)"
+
+# nur die neuesten Stände behalten
+find "$ziel" -maxdepth 1 -name 'track-????-??-??.tar.zst' | sort | head -n "-$behalten" | xargs -r rm -f --

@@ -1,0 +1,11 @@
+# Verwaltet von Ansible (homelab-infra, Rolle track_backup)
+[Unit]
+Description=Konfiguration von track täglich sichern
+
+[Timer]
+OnCalendar={{ track_backup_zeit }}
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

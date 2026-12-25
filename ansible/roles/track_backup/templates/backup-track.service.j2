@@ -1,0 +1,13 @@
+# Verwaltet von Ansible (homelab-infra, Rolle track_backup)
+[Unit]
+Description=Konfiguration von track sichern
+Wants=network-online.target
+After=network-online.target
+OnFailure=backup-track-fehler.service
+
+[Service]
+Type=oneshot
+User={{ track_backup_user }}
+Environment=ZIEL={{ track_backup_ziel }} SSH_HOST={{ track_backup_ssh_host }} BEHALTEN={{ track_backup_behalten }}
+ExecStart=/usr/local/bin/backup-track
+TimeoutStartSec=20min

@@ -1,0 +1,10 @@
+---
+# Sicherung von track auf den Steuerrechner (primus). Siehe
+# funker/docs, anleitungen/track-wiederherstellen.md.
+track_backup_user: jan
+track_backup_ziel: /var/lib/backup-track
+track_backup_ssh_host: track
+track_backup_behalten: 30
+track_backup_zeit: "*-*-* 09:30"  # vor dem PBS-Job um 11:00
+# Datei mit TELEGRAM_TOKEN und TELEGRAM_CHAT_ID (nicht Teil des Repos)
+track_backup_telegram_env: "/home/{{ track_backup_user }}/.config/homelab-abgleich.env"
