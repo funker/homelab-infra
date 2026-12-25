@@ -68,11 +68,6 @@ import {
 }
 
 import {
-  to = proxmox_virtual_environment_container.unifi
-  id = "trick/247"
-}
-
-import {
   to = proxmox_virtual_environment_container.pihole
   id = "trick/248"
 }
