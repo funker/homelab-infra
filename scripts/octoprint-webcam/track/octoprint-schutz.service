@@ -1,0 +1,13 @@
+[Unit]
+Description=Ports von Webcams und Drucker nur für newton
+Before=network-pre.target ser2net.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/octoprint-schutz.nft
+ExecStop=/usr/sbin/nft delete table inet octoprint_schutz
+
+[Install]
+WantedBy=multi-user.target

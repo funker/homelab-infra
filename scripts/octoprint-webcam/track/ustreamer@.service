@@ -1,0 +1,18 @@
+# Ein Stream je Webcam; Einstellungen in /etc/ustreamer/<name>.env
+[Unit]
+Description=Webcam %i für OctoPrint auf newton
+After=network-online.target octoprint-schutz.service
+Wants=network-online.target
+Requires=octoprint-schutz.service
+
+[Service]
+EnvironmentFile=/etc/ustreamer/%i.env
+# MJPEG wird von der Kamera nur durchgereicht (--encoder HW), der Pi rechnet nichts um
+ExecStart=/usr/bin/ustreamer --device=${DEVICE} --format=MJPEG --encoder=HW --resolution=${RESOLUTION} --desired-fps=${FPS} --host=10.1.1.9 --port=${PORT} --device-timeout=5 --slowdown
+DynamicUser=yes
+SupplementaryGroups=video
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
