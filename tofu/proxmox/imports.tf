@@ -98,11 +98,6 @@ import {
 }
 
 import {
-  to = proxmox_virtual_environment_container.elias
-  id = "trick/10068"
-}
-
-import {
   to = proxmox_virtual_environment_container.tammy
   id = "trick/10072"
 }

@@ -148,9 +148,6 @@ Host helferlein
 Host alfons
   HostName 10.1.1.67
   User root
-Host elias
-  HostName 10.1.1.68
-  User root
 Host tammy
   HostName 10.1.1.72
   User root
