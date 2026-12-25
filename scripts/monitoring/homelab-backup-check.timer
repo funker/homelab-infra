@@ -1,0 +1,10 @@
+[Unit]
+Description=Homelab: backup-Prüfung regelmäßig
+
+[Timer]
+OnBootSec=3min
+OnCalendar=hourly
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target
