@@ -37,4 +37,5 @@ Eingerichtet am 24.12.2026. Die Dateien hier sind Kopien dessen, was läuft.
    in dessen `authorized_keys` vor den öffentlichen Schlüssel:
    `from="10.1.1.74",restrict,port-forwarding,permitopen="127.0.0.1:2378"`
 5. primus: die beiden Dateien kopieren, `systemctl enable --now docker-tunnel`.
-6. `~/.homelab.env` (Rechte 600) mit `TECHNITIUM_URL`, `TECHNITIUM_TOKEN`, `TRAEFIK_URL`.
+6. `~/.homelab.env` (Rechte 600) mit `TECHNITIUM_THOMAS_URL`, `TECHNITIUM_THOMAS_TOKEN`,
+   `TECHNITIUM_LUDWIG_URL`, `TECHNITIUM_LUDWIG_TOKEN`, `TRAEFIK_URL`.

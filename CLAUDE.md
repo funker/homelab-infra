@@ -16,7 +16,7 @@ Proxmox-Cluster (tick, trick, QDevice track), Docker-Dienste samt Traefik auf vm
 | Proxmox | MCP-Server `proxmox` (Token `mcp@pve!readonly`) |
 | Docker | `curl http://127.0.0.1:2375/containers/json` (Dienst `docker-tunnel`) |
 | Traefik | `source ~/.homelab.env; curl "$TRAEFIK_URL/api/http/routers"` |
-| Technitium | `source ~/.homelab.env`, API mit `$TECHNITIUM_TOKEN` (Token fehlt noch) |
+| Technitium | `source ~/.homelab.env`, API mit Parameter `token=`; je Server `$TECHNITIUM_THOMAS_URL`/`_TOKEN` und `$TECHNITIUM_LUDWIG_URL`/`_TOKEN` |
 | Home Assistant | Connector (kann auch schreiben) |
 
 SSH (`ssh tick`, `ssh vmdocker` …) hat volle Rechte. Damit nur ändern, was beauftragt ist. Einrichtung: [scripts/mgmt-lxc/lesezugang](scripts/mgmt-lxc/lesezugang/README.md).
