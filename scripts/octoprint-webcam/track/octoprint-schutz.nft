@@ -1,0 +1,14 @@
+# Webcams (8081, 8082) und Drucker (ser2net, 20108) nur für newton.
+# Eigene Tabelle, Policy accept: SSH, corosync-qnetd, USB/IP und NetBird bleiben unberührt.
+# Bewusst kein "flush ruleset", das würde die Regeln von NetBird löschen.
+# Hook prerouting statt input: In fremde input-Ketten setzt NetBird ein "accept" für wt0.
+table inet octoprint_schutz
+delete table inet octoprint_schutz
+table inet octoprint_schutz {
+	chain prerouting {
+		type filter hook prerouting priority -300; policy accept;
+		iifname "lo" accept
+		fib daddr type local tcp dport { 8081, 8082, 20108 } ip saddr != 10.1.1.240 drop
+		fib daddr type local tcp dport { 8081, 8082, 20108 } meta nfproto ipv6 drop
+	}
+}
