@@ -1,0 +1,53 @@
+---
+- name: Werkzeuge installieren (zstd zum Prüfen der Archive)
+  ansible.builtin.apt:
+    name: [zstd, curl]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Zielverzeichnis anlegen (nur für den Eigentümer)
+  ansible.builtin.file:
+    path: "{{ track_backup_ziel }}"
+    state: directory
+    owner: "{{ track_backup_user }}"
+    group: "{{ track_backup_user }}"
+    mode: "0700"
+
+- name: Verzeichnis für das Sammelskript anlegen
+  ansible.builtin.file:
+    path: /usr/local/lib/backup-track
+    state: directory
+    mode: "0755"
+
+- name: Skripte ablegen
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0755"
+  loop:
+    - { src: sammeln.sh, dest: /usr/local/lib/backup-track/sammeln.sh }
+    - { src: backup-track, dest: /usr/local/bin/backup-track }
+    - { src: backup-track-melden, dest: /usr/local/bin/backup-track-melden }
+
+- name: Units ablegen
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - backup-track.service
+    - backup-track-fehler.service
+    - backup-track.timer
+  notify: Reload systemd
+
+- name: Units neu einlesen, bevor der Timer startet
+  ansible.builtin.meta: flush_handlers
+
+- name: Timer einschalten
+  ansible.builtin.systemd_service:
+    name: backup-track.timer
+    enabled: true
+    state: started
+  # im Trockenlauf gibt es die Unit noch nicht
+  when: not ansible_check_mode

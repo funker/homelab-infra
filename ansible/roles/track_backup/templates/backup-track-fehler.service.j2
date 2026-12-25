@@ -1,0 +1,9 @@
+# Verwaltet von Ansible (homelab-infra, Rolle track_backup)
+[Unit]
+Description=Meldung: Sicherung von track gescheitert
+
+[Service]
+Type=oneshot
+User={{ track_backup_user }}
+EnvironmentFile={{ track_backup_telegram_env }}
+ExecStart=/usr/local/bin/backup-track-melden

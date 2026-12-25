@@ -1,0 +1,10 @@
+---
+# Richtet auf dem Steuerrechner die tägliche Sicherung von track ein.
+# Eigenes Playbook, nicht Teil von site.yml. Auf track selbst wird nichts
+# installiert.
+#   ansible-playbook playbooks/backup-track.yml --check --diff
+- name: Sicherung von track
+  hosts: mgmt
+  become: true
+  roles:
+    - track_backup

@@ -12,7 +12,7 @@ Dokumentation (inkl. Notfall-Anleitung) liegt im Repo
 | `tofu/proxmox` | VMs und LXCs im Cluster (Provider bpg/proxmox) |
 | `tofu/cloudflare` | DNS-Zone webdesjan.de |
 | `tofu/backend.hcl` | gemeinsamer State-Speicher (Cloudflare R2, verschlüsselt) |
-| `ansible/` | Inventar, Playbooks, Rollen (`common`, `docker_host`, `dotfiles`) |
+| `ansible/` | Inventar, Playbooks, Rollen (`common`, `docker_host`, `dotfiles`, `track_backup`) |
 | `compose/` | Compose-Dateien für Hosts ohne eigenes Repo (bisher `am-nas-1`) |
 | `packer/` | Debian-13-Template für Proxmox |
 | `secrets/` | mit SOPS/age verschlüsselte Zugangsdaten (`*.sops.env`) |
@@ -33,6 +33,12 @@ make help
 [`ansible/inventory/hosts.yml`](ansible/inventory/hosts.yml) listet alle bekannten
 Maschinen, auch solche, die Ansible nicht verwaltet. `make ping` und `make site`
 sprechen nur die Verwaltungsgruppen an.
+
+## Sicherung von track
+
+`ansible/playbooks/backup-track.yml` (nicht Teil von `site.yml`) richtet auf
+primus einen Timer ein, der täglich die Konfiguration von track holt. Anleitung:
+[track wiederherstellen](https://github.com/funker/docs/blob/main/anleitungen/track-wiederherstellen.md).
 
 Grundregel: erst `make plan` bzw. `make check` (ändert nichts), dann
 `make apply` bzw. `make site`.

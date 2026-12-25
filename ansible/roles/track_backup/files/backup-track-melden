@@ -1,0 +1,9 @@
+#!/bin/bash
+# Meldet per Telegram, dass die Sicherung von track gescheitert ist.
+set -euo pipefail
+: "${TELEGRAM_TOKEN:?}" "${TELEGRAM_CHAT_ID:?}"
+text="Backup von track ist gescheitert. Nachsehen auf primus: journalctl -u backup-track"
+# URL über stdin, damit der Token nicht in der Prozessliste steht
+printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_TOKEN" |
+  curl -fsS -o /dev/null --max-time 30 -K - \
+    --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=${1:-$text}"
