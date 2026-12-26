@@ -1,0 +1,7 @@
+---
+- name: Udev-Regel anwenden
+  ansible.builtin.shell: |
+    udevadm control --reload
+    udevadm trigger --action=add --subsystem-match=pci --attr-match=vendor=0x15b7 --attr-match=device=0x5006
+    udevadm settle
+  changed_when: true

@@ -1,0 +1,9 @@
+---
+# Schaltet auf trick ASPM L1.2 für die NVMe ab (PCIe-Fehler, Doku: systeme/proxmox.md).
+# Eigenes Playbook, nicht Teil von site.yml.
+#   ansible-playbook playbooks/nvme-aspm.yml --check --diff
+- name: NVMe ohne ASPM L1.2
+  hosts: trick
+  become: true
+  roles:
+    - nvme_aspm

@@ -1,0 +1,9 @@
+---
+- name: Udev-Regel, die L1.2 für die WD SN750 abschaltet
+  ansible.builtin.copy:
+    src: 60-nvme-aspm-l12.rules
+    dest: /etc/udev/rules.d/60-nvme-aspm-l12.rules
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Udev-Regel anwenden
