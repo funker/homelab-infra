@@ -1,0 +1,10 @@
+[Unit]
+Description=Homelab: dns-Prüfung regelmäßig
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=60
+AccuracySec=5
+
+[Install]
+WantedBy=timers.target
