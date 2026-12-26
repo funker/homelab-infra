@@ -1,0 +1,4 @@
+# Verwaltet mit Ansible (homelab-infra, Rolle nvme_aspm).
+# WD SN750 (15b7:5006): ASPM L1.2 aus. Mit L1.2 meldet die SSD auf trick
+# laufend korrigierte PCIe-Fehler (RxErr). L1 bleibt an.
+ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x15b7", ATTR{device}=="0x5006", ATTR{link/l1_2_aspm}="0"
