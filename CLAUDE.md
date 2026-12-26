@@ -25,7 +25,7 @@ SSH (`ssh tick`, `ssh vmdocker` …) hat volle Rechte. Damit nur ändern, was be
 
 - **Eine Änderung ist erst fertig, wenn sie im Protokoll in `funker/docs` steht.** Der Eintrag nennt den Commit aus diesem Repo.
 - **Das Inventar `ansible/inventory/hosts.yml` enthält alle bekannten Maschinen und bleibt immer aktuell** (Jan, 24.12.2026). Neue, gelöschte, umgezogene oder neu entdeckte Maschinen im selben Zug eintragen, auch wenn sonst nichts an diesem Repo geändert wird.
-- **PatchMon folgt dem Inventar** (Jan, 25.12.2026): neue Maschinen bekommen den Agent, gelöschte werden auch in PatchMon gelöscht. Einzelheiten: `../docs/systeme/patchmon.md`.
+- **PatchMon folgt dem Inventar** (Jan, 25.12.2026): neue Maschinen bekommen den Agent, gelöschte werden auch in PatchMon gelöscht. Ausnahme: `gilbert` (pfSense) bekommt keinen Agent (Jan, 26.12.2026). Einzelheiten: `../docs/systeme/patchmon.md`.
 - Erst ansehen, dann ändern: `make plan` und `make check` ändern nichts. `make apply` und `make site` nur mit Jans Ja.
 - Danach die Wirkung am Gerät prüfen, nicht nur die Erfolgsmeldung.
 - Commit-Nachrichten sagen, was und warum.
