@@ -1,0 +1,205 @@
+# Paperless-ngx auf baptist (CT 10021), liegt dort in /opt/paperless.
+# Daneben, nicht im Git: .env (Vorlage .env.example), paperless.env
+# (env_file, u. a. PAPERLESS_SECRET_KEY) und .secrets/.
+# Umgezogen von vmdocker (funker/docker stacks/paperless.yaml).
+
+name: paperless
+
+services:
+
+  ## Paperless-NGX
+  paperless-broker:
+    image: docker.io/library/redis:7
+    container_name: paperless-broker
+    restart: unless-stopped
+    volumes:
+      - paperless-redisdata:/data
+    networks:
+      - paperless
+
+
+  ## Paperless DB
+  paperless-db:
+    image: docker.io/library/mariadb:10
+    container_name: paperless-db
+    restart: unless-stopped
+    volumes:
+      - paperless-dbdata:/var/lib/mysql
+    environment:
+      - MARIADB_HOST=paperless
+      - MARIADB_DATABASE=paperless
+      - MARIADB_USER_FILE=/run/secrets/paperless-dbuser
+      - MARIADB_PASSWORD_FILE=/run/secrets/paperless-dbpass
+      - MARIADB_ROOT_PASSWORD_FILE=/run/secrets/paperless-dbrootpass
+    secrets:
+      - paperless-dbuser
+      - paperless-dbpass
+      - paperless-dbrootpass
+    networks:
+      - paperless
+
+
+  ## Paperless Gotenberg
+  paperless-gotenberg:
+    image: docker.io/gotenberg/gotenberg:8.38
+    container_name: paperless-gotenberg
+    restart: unless-stopped
+    # The gotenberg chromium route is used to convert .eml files. We do not
+    # want to allow external content like tracking pixels or even javascript.
+    networks:
+      - paperless
+    command:
+      - "gotenberg"
+      - "--chromium-disable-javascript=true"
+      - "--chromium-allow-list=^file:///tmp/.*"
+
+
+  ## Paperless Tika
+  paperless-tika:
+    image: apache/tika:3.4.0.0-full
+    restart: unless-stopped
+    container_name: paperless-tika
+    networks:
+      - paperless
+
+
+  ## Paperless Webserver
+  paperless-webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
+    container_name: paperless-ngx
+    hostname: paperless
+    env_file:
+      # Bewusst nicht die gemeinsame .env: Paperless braucht nur die unten genannten Werte
+      - ./paperless.env
+    restart: unless-stopped
+    depends_on:
+      - paperless-db
+      - paperless-broker
+      - paperless-tika
+      - paperless-gotenberg
+    ports:
+      # für Traefik auf vmdocker und das Homepage-Widget
+      - "8000:8000"
+    healthcheck:
+      test: [CMD, curl, -f, http://localhost:8000]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    volumes:
+      - ./data:/usr/src/paperless/data
+      - ./media:/usr/src/paperless/media
+      - ./export:/usr/src/paperless/export
+      - ./consume:/usr/src/paperless/consume
+    environment:
+      PAPERLESS_REDIS: redis://paperless-broker:6379
+      PAPERLESS_DBENGINE: mariadb
+      PAPERLESS_DBHOST: paperless-db
+      PAPERLESS_DBUSER_FILE: /run/secrets/paperless-dbuser
+      PAPERLESS_DBPASS_FILE: /run/secrets/paperless-dbpass
+      PAPERLESS_DBPORT: 3306
+      PAPERLESS_OCR_LANGUAGE: deu+eng
+      PAPERLESS_OCR_MODE: auto # entspricht dem früheren "skip"
+      PAPERLESS_ARCHIVE_FILE_GENERATION: always
+      PAPERLESS_OCR_CLEAN: clean-final
+      PAPERLESS_TIME_ZONE: ${TIMEZONE}
+      PAPERLESS_TIKA_ENABLED: 1
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://paperless-gotenberg:3000
+      PAPERLESS_TIKA_ENDPOINT: http://paperless-tika:9998
+      # Beidseitige Scans ohne Duplex-Einzug: zwei Stapel in consume/double-sided
+      PAPERLESS_CONSUMER_RECURSIVE: 1
+      PAPERLESS_CONSUMER_ENABLE_COLLATE_DOUBLE_SIDED: 1
+      PAPERLESS_CONSUMER_ENABLE_BARCODES: 1
+      PAPERLESS_CONSUMER_BARCODE_TIFF_SUPPORT: 1
+      PAPERLESS_CONSUMER_ENABLE_ASN_BARCODE: 1
+      PAPERLESS_CONSUMER_ASN_BARCODE_PREFIX: "ASN"
+
+      PAPERLESS_URL: https://paperless.${DOMAINNAME0}
+      PAPERLESS_ALLOWED_HOSTS: paperless.${DOMAINNAME0},paperless-ngx,10.1.1.21
+      PAPERLESS_CSRF_TRUSTED_ORIGINS: https://paperless.${DOMAINNAME0}
+      # PAPERLESS_TRUSTED_PROXIES: localhost
+      PAPERLESS_FILENAME_FORMAT: "{{ created_year }}/{{ correspondent }}/{{ created }} {{ title }}"
+      PAPERLESS_TASK_WORKERS: 1
+      PAPERLESS_THREADS_PER_WORKER: 2
+      USERMAP_UID: ${PUID}
+      USERMAP_GID: ${PGID}
+      # Set to true to disable regular login after settings up OAuth
+      PAPERLESS_DISABLE_REGULAR_LOGIN: 1
+      PAPERLESS_ADMIN_USER: ${PAPERLESS_ADMIN_USER}
+      PAPERLESS_ADMIN_PASSWORD: ${PAPERLESS_ADMIN_PASSWORD}
+      PAPERLESS_ADMIN_MAIL: ${PAPERLESS_ADMIN_MAIL}
+      # NICHT wieder aktivieren: Die Route ist öffentlich, der Header ließe sich fälschen (Login ohne Passwort)
+      PAPERLESS_ENABLE_HTTP_REMOTE_USER: 0
+      PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS: >
+        {
+          "openid_connect": {
+            "APPS": [
+              {
+                "provider_id": "authentik",
+                "name": "Authentik",
+                "client_id": "${PAPERLESS_OAUTH_ID}",
+                "secret": "${PAPERLESS_OAUTH_SECRET}",
+                "settings": {
+                  "server_url": "${PAPERLESS_OAUTH_SERVER_URL}"
+                }
+              }
+            ],
+            "OAUTH_PKCE_ENABLED": "True"
+          }
+        }
+    secrets:
+      - paperless-dbuser
+      - paperless-dbpass
+    networks:
+      - paperless
+
+
+  ## Scan-Taste des Brother-MFP → Consume-Ordner
+  brscan-skey:
+    build: ./brscan
+    image: local/brscan-skey:0.3.6
+    container_name: brscan-skey
+    restart: unless-stopped
+    # Der Drucker meldet den Tastendruck per UDP 54925 an den Host
+    network_mode: host
+    user: "${PUID}:${PGID}"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - SCANNER_IP=10.1.1.160
+      - SCANNER_MODEL=MFC-L2710DN
+      - SKEY_USER=Paperless
+      # Fernbedienung: Aufträge und Rückmeldung über Mosquitto in Home Assistant
+      - MQTT_HOST=10.1.1.90
+      - MQTT_USER=scanner
+      # Mails gehen nur an diese beiden Adressen
+      - SMTP_USER=jan@amundsen.cc
+      - MAIL_JAN=jan@amundsen.cc
+      - MAIL_STEFFI=steffi@amundsen.cc
+      - TZ=${TIMEZONE}
+    volumes:
+      - ./consume:/consume
+      - ./spool:/spool
+    secrets:
+      - scanner-mqtt-password
+      - scanner-smtp-password
+
+volumes:
+  paperless-dbdata:
+  paperless-redisdata:
+
+networks:
+  paperless:
+
+secrets:
+  paperless-dbuser:
+    file: ./.secrets/paperless-dbuser
+  paperless-dbpass:
+    file: ./.secrets/paperless-dbpass
+  paperless-dbrootpass:
+    file: ./.secrets/paperless-dbrootpass
+  scanner-mqtt-password:
+    file: ./.secrets/scanner-mqtt-password
+  scanner-smtp-password:
+    file: ./.secrets/scanner-smtp-password
