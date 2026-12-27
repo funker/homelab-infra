@@ -20,7 +20,7 @@ fi
 export TERM="${TERM:-xterm}" mode=generated PHS_SILENT=1
 export var_os=debian var_version=13 var_unprivileged=1 var_gpu=yes
 export var_ctid="$CTID" var_hostname=dorette
-export var_cpu=4 var_ram=6144 var_disk=50
+export var_cpu=4 var_ram=6144 var_disk=200
 export var_brg=vmbr0 var_net="${IP}/24" var_gateway=10.1.1.1 var_ns=10.1.1.248
 export var_ipv6_method=none var_timezone=Europe/Berlin
 export var_container_storage=ssd-fast var_template_storage=local
