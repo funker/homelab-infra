@@ -1,0 +1,14 @@
+# Nach ~/.config/systemd/user/kuma-tunnel.service kopieren.
+[Unit]
+Description=SSH-Tunnel zu Uptime Kuma (oracleolaf)
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+# Ziel ist die NetBird-Adresse von oracleolaf, von oracleolaf aus gesehen.
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:3001:100.88.144.240:80 oracleolaf
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target
