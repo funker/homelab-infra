@@ -1,6 +1,8 @@
 # Paperless-ngx auf baptist (CT 10021), liegt dort in /opt/paperless.
 # Daneben, nicht im Git: .env (Vorlage .env.example), paperless.env
 # (env_file, u. a. PAPERLESS_SECRET_KEY) und .secrets/.
+# Für WUD in .secrets/: mqtt-wud-password (wie auf vmdocker) und
+# wud-admin-password (beliebig, zufällig erzeugt; ohne startet WUD nicht).
 # Umgezogen von vmdocker (funker/docker stacks/paperless.yaml).
 
 name: paperless
@@ -9,6 +11,9 @@ services:
 
   ## Paperless-NGX
   paperless-broker:
+    labels:
+      - "wud.display.name=Paperless – Redis"
+      - "wud.tag.include=^\\d+$$"
     image: docker.io/library/redis:7
     container_name: paperless-broker
     restart: unless-stopped
@@ -20,6 +25,9 @@ services:
 
   ## Paperless DB
   paperless-db:
+    labels:
+      - "wud.display.name=Paperless – MariaDB"
+      - "wud.tag.include=^\\d+$$"
     image: docker.io/library/mariadb:10
     container_name: paperless-db
     restart: unless-stopped
@@ -41,6 +49,9 @@ services:
 
   ## Paperless Gotenberg
   paperless-gotenberg:
+    labels:
+      - "wud.display.name=Paperless – Gotenberg"
+      - "wud.tag.include=^\\d+\\.\\d+$$"
     image: docker.io/gotenberg/gotenberg:8.38
     container_name: paperless-gotenberg
     restart: unless-stopped
@@ -56,6 +67,9 @@ services:
 
   ## Paperless Tika
   paperless-tika:
+    labels:
+      - "wud.display.name=Paperless – Tika"
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+\\.\\d+-full$$"
     image: apache/tika:3.4.0.0-full
     restart: unless-stopped
     container_name: paperless-tika
@@ -65,6 +79,9 @@ services:
 
   ## Paperless Webserver
   paperless-webserver:
+    labels:
+      - "wud.display.name=Paperless-ngx"
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
     image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
     container_name: paperless-ngx
     hostname: paperless
@@ -156,6 +173,8 @@ services:
 
   ## Scan-Taste des Brother-MFP → Consume-Ordner
   brscan-skey:
+    labels:
+      - "wud.watch=false" # selbst gebaut, keine Registry
     build: ./brscan
     image: local/brscan-skey:0.3.6
     container_name: brscan-skey
@@ -185,12 +204,78 @@ services:
       - scanner-mqtt-password
       - scanner-smtp-password
 
+
+  ## Update-Meldungen: eigenes WUD, meldet per MQTT an Home Assistant.
+  ## Die Docker-API bleibt im internen Netz, nichts davon ist im LAN offen.
+  wud:
+    image: getwud/wud:9.11.0
+    container_name: wud
+    restart: unless-stopped
+    labels:
+      - "wud.display.name=Paperless – WUD"
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+    depends_on:
+      - wud-socket-proxy
+    environment:
+      - TZ=${TIMEZONE}
+      - WUD_SERVER_ENABLED=false
+      # WUD 9 startet nicht ohne Administrator, auch ohne Weboberfläche
+      - WUD_AUTH_ADMIN_USER=admin
+      - WUD_AUTH_ADMIN_PASSWORD__FILE=/run/secrets/wud-admin-password
+      - WUD_WATCHER_LOCAL_HOST=wud-socket-proxy
+      - WUD_WATCHER_LOCAL_PORT=2375
+      - WUD_WATCHER_LOCAL_CRON=0 */6 * * *
+      - WUD_WATCHER_LOCAL_WATCHBYDEFAULT=true
+      - WUD_TRIGGER_MQTT_HASS_URL=mqtt://10.1.1.90:1883
+      - WUD_TRIGGER_MQTT_HASS_USER=wud
+      - WUD_TRIGGER_MQTT_HASS_PASSWORD__FILE=/run/secrets/mqtt-wud-password
+      # eigenes Topic und eigenes Gerät, sonst überschreibt es das WUD auf vmdocker
+      - WUD_TRIGGER_MQTT_HASS_TOPIC=wud/baptist
+      - WUD_TRIGGER_MQTT_HASS_HASS_ENABLED=true
+      - WUD_TRIGGER_MQTT_HASS_HASS_DISCOVERY=true
+      - WUD_TRIGGER_MQTT_HASS_HASS_DEVICEID=wud_baptist
+      - WUD_TRIGGER_MQTT_HASS_HASS_DEVICENAME=Docker (baptist)
+    volumes:
+      - wud-store:/store
+    secrets:
+      - mqtt-wud-password
+      - wud-admin-password
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - wud
+      - wud-socket
+
+  wud-socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    container_name: wud-socket-proxy
+    restart: unless-stopped
+    labels:
+      - "wud.display.name=Paperless – Docker Socket Proxy"
+      - "wud.tag.include=^v?\\d+\\.\\d+\\.\\d+$$"
+    environment:
+      # nur lesen
+      - POST=0
+      - CONTAINERS=1
+      - IMAGES=1
+      - EVENTS=1
+      - PING=1
+      - VERSION=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - wud-socket
+
 volumes:
   paperless-dbdata:
   paperless-redisdata:
+  wud-store:
 
 networks:
   paperless:
+  wud:
+  wud-socket:
+    internal: true
 
 secrets:
   paperless-dbuser:
@@ -203,3 +288,7 @@ secrets:
     file: ./.secrets/scanner-mqtt-password
   scanner-smtp-password:
     file: ./.secrets/scanner-smtp-password
+  mqtt-wud-password:
+    file: ./.secrets/mqtt-wud-password
+  wud-admin-password:
+    file: ./.secrets/wud-admin-password
