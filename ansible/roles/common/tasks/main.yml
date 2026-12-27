@@ -27,6 +27,12 @@
     name: "{{ homelab_timezone }}"
   when: ansible_virtualization_type | default('') != 'lxc'
 
+- name: Verzeichnis für Journald-Einstellungen
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
 - name: Journald-Größe begrenzen
   ansible.builtin.copy:
     dest: /etc/systemd/journald.conf.d/10-homelab.conf

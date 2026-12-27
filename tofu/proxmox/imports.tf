@@ -131,3 +131,8 @@ import {
   to = proxmox_virtual_environment_container.ubuntu_cloudinit
   id = "NODE/50000"
 }
+
+import {
+  to = proxmox_virtual_environment_container.baptist
+  id = "trick/10021"
+}
