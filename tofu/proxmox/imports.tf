@@ -141,3 +141,8 @@ import {
   to = proxmox_virtual_environment_container.baptist
   id = "trick/10021"
 }
+
+import {
+  to = proxmox_virtual_environment_container.klarabella
+  id = "trick/10069"
+}
