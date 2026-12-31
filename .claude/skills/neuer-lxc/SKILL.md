@@ -12,6 +12,9 @@ description: Neuen LXC-Container im Proxmox-Cluster planen, anlegen und dokument
 6. **Eintragen:** Import-Block in `tofu/proxmox/imports.tf`, Host in `ansible/inventory/hosts.yml`, `Host`-Eintrag in `~/.ssh/config`.
 7. **Dotfiles einrichten.** Jans Shell-Umgebung gehört auf jede VM und jeden LXC: Rolle `dotfiles`, läuft mit `site.yml` für alle Hosts der Gruppe `linux`.
 8. **Apt-cache eintragen.** Von primus: `scripts/apt-proxy/rollout.sh apply` (mehrfach ausführbar).
-9. **Dokumentieren** mit dem Skill `doku-schreiben`: Namensschema, `systeme/proxmox.md`, Protokoll.
+9. **DNS** in Technitium auf `thomas`: A- und PTR-Eintrag, Regeln in `systeme/netz.md`, „DNS-Einträge“.
+10. **PatchMon:** von primus `scripts/patchmon/aufnehmen.sh <ssh-alias>`, siehe `systeme/patchmon.md`.
+11. **Dienst einbinden:** Hat der neue Container eine Weboberfläche oder soll er überwacht werden, weiter mit dem Skill `neuer-dienst` (Route, Anmeldung, Homepage, Uptime Kuma, Backup).
+12. **Dokumentieren** mit dem Skill `doku-schreiben`: Namensschema, `systeme/proxmox.md`, Protokoll.
 
 Bestehende Gäste dabei nicht verändern.

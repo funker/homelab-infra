@@ -4,7 +4,9 @@ description: Zustand des Homelabs prüfen, ohne etwas zu ändern (Cluster, Platt
 ---
 # Homelab-Check (nur lesen)
 
-| Bereich | Befehl |
+Zuerst die Lese-Zugänge aus `CLAUDE.md` nehmen: den MCP-Server `proxmox` für Cluster, Gäste, HA und Backups, für Docker `docker -H tcp://127.0.0.1:2375`. SSH hat volle Rechte: nur für das, was die Lese-Zugänge nicht liefern, und nur mit Befehlen, die nichts ändern.
+
+| Bereich | Befehl, falls kein Lese-Zugang reicht |
 |---|---|
 | Cluster, Quorum | `ssh tick pvecm status` |
 | Gäste | `ssh tick pvesh get /cluster/resources --type vm` |
@@ -12,7 +14,7 @@ description: Zustand des Homelabs prüfen, ohne etwas zu ändern (Cluster, Platt
 | Speicher | `pvesm status`, `zpool status -x` auf tick und trick |
 | RAM | `free -m` auf tick und trick |
 | Letzte Backups | `ssh tick pvesh get /cluster/tasks`, Einträge vom Typ `vzdump` |
-| Docker | `docker --context vmdocker ps -a`, auf `unhealthy`, `Restarting`, `Exited` achten |
+| Docker | `docker -H tcp://127.0.0.1:2375 ps -a`, auf `unhealthy`, `Restarting`, `Exited` achten |
 | Platte vmdocker | `ssh vmdocker df -h /` |
 | Updates | `apt list --upgradable` je Host |
 
