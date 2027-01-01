@@ -9,3 +9,6 @@
 
 - name: Docker-Hosts
   ansible.builtin.import_playbook: docker.yml
+
+- name: Syslog-Server
+  ansible.builtin.import_playbook: victorialogs.yml
