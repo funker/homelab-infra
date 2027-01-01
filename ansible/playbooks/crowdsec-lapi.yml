@@ -1,0 +1,8 @@
+---
+# Firewall-Regel auf vmdocker vor der veröffentlichten CrowdSec-LAPI.
+- name: CrowdSec-LAPI nur für gundel
+  hosts: vmdocker
+  become: true
+  gather_facts: false
+  roles:
+    - crowdsec_lapi

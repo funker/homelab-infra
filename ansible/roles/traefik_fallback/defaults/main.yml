@@ -18,5 +18,11 @@ traefik_fallback_conf:
   - proxmox-tick.yaml
   - proxmox-trick.yaml
   - wazuh.yaml
+# CrowdSec-Bouncer, dieselbe Version wie auf vmdocker. Das Plugin liegt lokal,
+# damit gundel auch ohne Internet startet.
+traefik_fallback_bouncer_version: "1.8.5"
+traefik_fallback_bouncer_sha256: "aad878b5a1ff9e2e6dd1258748b57479a50ba39b03558598ffff13d0a69829ad"
+# LAPI auf vmdocker (Rolle crowdsec_lapi lässt nur gundel durch)
+traefik_fallback_lapi: "10.1.1.102:8087"
 # Für Tests auf "staging" stellen
 traefik_fallback_certresolver_ca: "https://acme-v02.api.letsencrypt.org/directory"

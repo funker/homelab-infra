@@ -59,7 +59,71 @@
   diff: false
   notify: Restart traefik
 
-# CrowdSec fehlt hier: die LAPI ist nur im Docker-Netz von vmdocker erreichbar.
+- name: Verzeichnisse für das Bouncer-Plugin
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /var/lib/traefik/plugins-local/src/github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+    - /opt/crowdsec-bouncer
+
+- name: Bouncer-Plugin herunterladen
+  ansible.builtin.get_url:
+    url: "https://github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin/archive/refs/tags/v{{ traefik_fallback_bouncer_version }}.tar.gz"
+    checksum: "sha256:{{ traefik_fallback_bouncer_sha256 }}"
+    dest: "/opt/crowdsec-bouncer/v{{ traefik_fallback_bouncer_version }}.tar.gz"
+    mode: "0644"
+  register: traefik_fallback_plugin
+
+- name: Bouncer-Plugin entpacken
+  ansible.builtin.unarchive:
+    src: "/opt/crowdsec-bouncer/v{{ traefik_fallback_bouncer_version }}.tar.gz"
+    dest: /var/lib/traefik/plugins-local/src/github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+    remote_src: true
+    extra_opts: [--strip-components=1]
+  when: traefik_fallback_plugin is changed and not ansible_check_mode
+  notify: Restart traefik
+
+- name: Bouncer-Key vorhanden?
+  ansible.builtin.stat:
+    path: /etc/traefik/crowdsec-bouncer-key
+  register: traefik_fallback_key
+
+# Der Key wird nur beim ersten Mal erzeugt und nie ausgegeben.
+- name: Bouncer in CrowdSec anmelden
+  ansible.builtin.command: >-
+    ssh {{ traefik_fallback_quelle }} docker exec crowdsec cscli bouncers add {{ inventory_hostname }} -o raw
+  delegate_to: localhost
+  become: false
+  register: traefik_fallback_neuer_key
+  changed_when: true
+  no_log: true
+  when: not traefik_fallback_key.stat.exists and not ansible_check_mode
+
+- name: Bouncer-Key ablegen
+  ansible.builtin.copy:
+    content: "{{ traefik_fallback_neuer_key.stdout }}"
+    dest: /etc/traefik/crowdsec-bouncer-key
+    owner: traefik
+    group: traefik
+    mode: "0400"
+  no_log: true
+  diff: false
+  when: traefik_fallback_neuer_key is not skipped
+  notify: Restart traefik
+
+- name: Seite für Gesperrte von der Quelle übernehmen
+  ansible.builtin.copy:
+    content: >-
+      {{ lookup('ansible.builtin.pipe', 'ssh ' ~ traefik_fallback_quelle ~ ' cat '
+      ~ traefik_fallback_quelle_repo ~ '/traefik/fehlerseiten/html/gesperrt.html') }}
+    dest: /etc/traefik/gesperrt.html
+    owner: root
+    group: traefik
+    mode: "0640"
+  notify: Restart traefik
+
 - name: Router-Dateien von der Quelle übernehmen
   ansible.builtin.copy:
     content: |
@@ -68,8 +132,10 @@
       {% set c = lookup('ansible.builtin.pipe', quelle ~ '/traefik/config/conf/' ~ item) %}
       {% if item == '_middlewares.yaml' %}
       {% set y = c | from_yaml %}
-      {{ {'http': {'middlewares': y.http.middlewares | dict2items | rejectattr('key', 'equalto', 'crowdsec') | items2dict,
-                   'serversTransports': y.http.serversTransports}} | to_nice_yaml }}
+      {% set eigen = {'crowdsecLapiHost': traefik_fallback_lapi,
+                      'crowdsecLapiKeyFile': '/etc/traefik/crowdsec-bouncer-key',
+                      'banFilePath': '/etc/traefik/gesperrt.html'} %}
+      {{ y | combine({'http': {'middlewares': {'crowdsec': {'plugin': {'crowdsec-bouncer': eigen}}}}}, recursive=True) | to_nice_yaml }}
       {% else %}
       {{ c }}
       {% endif %}

@@ -41,6 +41,10 @@ gundel (10.1.1.33) einen zweiten Traefik für die Ziele ein, die nicht auf
 vmdocker liegen. Router-Dateien und Cloudflare-Token liest der Lauf von
 vmdocker. Nach Änderungen an diesen Router-Dateien erneut ausführen.
 
+Der CrowdSec-Bouncer auf gundel fragt die LAPI auf vmdocker (10.1.1.102:8087).
+Die Firewall-Regel davor setzt `ansible/playbooks/crowdsec-lapi.yml`: nur
+gundel kommt durch.
+
 `ansible/playbooks/traefik-vip.yml` richtet mit keepalived die gemeinsame
 Adresse 10.1.1.200 ein: normal auf vmdocker, bei Ausfall von Traefik dort auf
 gundel.

@@ -7,6 +7,8 @@ Wants=network-online.target
 [Service]
 User=traefik
 Group=traefik
+# dort liegt plugins-local
+WorkingDirectory=/var/lib/traefik
 Environment=CF_DNS_API_TOKEN_FILE=/etc/traefik/cloudflare-dns-api-token
 ExecStart=/usr/local/bin/traefik --configFile=/etc/traefik/traefik.yaml
 Restart=always

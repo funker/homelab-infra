@@ -1,0 +1,15 @@
+# Verwaltet von Ansible (homelab-infra, Rolle crowdsec_lapi)
+{% set regel = 'DOCKER-USER -p tcp -m conntrack --ctdir ORIGINAL --ctorigdst ' ~ ansible_host ~ ' --ctorigdstport 8087 ! -s ' ~ hostvars['gundel'].ansible_host ~ ' -j DROP' %}
+[Unit]
+Description=CrowdSec-LAPI nur fuer gundel
+After=docker.service
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/bin/sh -c '/usr/sbin/iptables -C {{ regel }} 2>/dev/null || /usr/sbin/iptables -I {{ regel }}'
+ExecStop=-/bin/sh -c '/usr/sbin/iptables -D {{ regel }}'
+
+[Install]
+WantedBy=docker.service

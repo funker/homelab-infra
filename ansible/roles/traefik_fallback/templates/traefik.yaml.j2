@@ -1,6 +1,6 @@
 # Verwaltet von Ansible (homelab-infra, Rolle traefik_fallback)
 # Zweiter Traefik: entspricht ~/docker/traefik/config/traefik.yaml auf vmdocker,
-# ohne Docker-Provider, CrowdSec und Fehlerseiten.
+# ohne Docker-Provider und Fehlerseiten. CrowdSec fragt die LAPI auf vmdocker.
 global:
   checkNewVersion: false
   sendAnonymousUsage: false
@@ -55,6 +55,8 @@ entryPoints:
         readTimeout: 3600s
     http:
       aliasHeadersStrategy: delete
+      middlewares:
+        - crowdsec@file
       redirections:
         entryPoint:
           to: websecure
@@ -68,6 +70,8 @@ entryPoints:
         readTimeout: 3600s
     http:
       aliasHeadersStrategy: delete
+      middlewares:
+        - crowdsec@file
       tls:
         certResolver: production
         domains:
@@ -100,3 +104,8 @@ providers:
   file:
     directory: /etc/traefik/conf
     watch: true
+
+experimental:
+  localPlugins:
+    crowdsec-bouncer:
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
