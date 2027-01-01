@@ -1,0 +1,9 @@
+[Unit]
+Description=Homelab: franz-Prüfung für Uptime Kuma
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/homelab-monitoring/franz-check.sh
+TimeoutStartSec=600
