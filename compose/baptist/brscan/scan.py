@@ -16,7 +16,7 @@ import urllib.request
 from email.message import EmailMessage
 
 MODES = {"gray": "True Gray", "color": "24bit Color[Fast]"}
-RECIPIENTS = {"jan": os.environ.get("MAIL_JAN"), "steffi": os.environ.get("MAIL_STEFFI")}
+RECIPIENTS = {"jan": os.environ.get("MAIL1"), "steffi": os.environ.get("MAIL2")}
 TARGETS = ("paperless", "duplex", *RECIPIENTS)
 ADF = "Automatic Document Feeder(left aligned)"
 MAX_MAIL_BYTES = 18 * 1024 * 1024  # Gmail: 25 MB inklusive Kodierung
