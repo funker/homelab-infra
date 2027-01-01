@@ -17,52 +17,28 @@
   changed_when: true
   when: victorialogs_socket.stdout == "enabled"
 
-- name: Benutzer victorialogs
-  ansible.builtin.user:
-    name: victorialogs
-    system: true
-    home: /var/lib/victorialogs
-    shell: /usr/sbin/nologin
+# Programm und Dienst kommen vom community-scripts-Skript (ct/victorialogs.sh),
+# aktualisiert wird mit "update" im Container. Hier nur unsere Einstellungen.
+- name: Ist VictoriaLogs installiert?
+  ansible.builtin.stat:
+    path: /opt/victorialogs/victoria-logs-prod
+  register: victorialogs_programm
 
-- name: Verzeichnisse
+- name: Abbruch, wenn nicht
+  ansible.builtin.assert:
+    that: victorialogs_programm.stat.exists
+    fail_msg: "Erst den Container mit community-scripts ct/victorialogs.sh anlegen."
+
+- name: Verzeichnis für den Zusatz zum Dienst
   ansible.builtin.file:
-    path: "{{ item.path }}"
+    path: /etc/systemd/system/victorialogs.service.d
     state: directory
-    owner: "{{ item.owner }}"
-    mode: "{{ item.mode }}"
-  loop:
-    - {path: /var/lib/victorialogs, owner: victorialogs, mode: "0750"}
-    - {path: "/opt/victorialogs-{{ victorialogs_version }}", owner: root, mode: "0755"}
+    mode: "0755"
 
-- name: VictoriaLogs herunterladen
-  ansible.builtin.get_url:
-    url: "{{ victorialogs_release }}.tar.gz"
-    checksum: "sha256:{{ victorialogs_sha256 }}"
-    dest: "/opt/victorialogs-{{ victorialogs_version }}/victorialogs.tar.gz"
-    mode: "0644"
-
-- name: VictoriaLogs entpacken
-  ansible.builtin.unarchive:
-    src: "/opt/victorialogs-{{ victorialogs_version }}/victorialogs.tar.gz"
-    dest: "/opt/victorialogs-{{ victorialogs_version }}"
-    remote_src: true
-    creates: "/opt/victorialogs-{{ victorialogs_version }}/victoria-logs-prod"
-  when: not ansible_check_mode
-  notify: Restart victorialogs
-
-- name: Aktive Version verlinken
-  ansible.builtin.file:
-    src: "/opt/victorialogs-{{ victorialogs_version }}/victoria-logs-prod"
-    dest: /usr/local/bin/victoria-logs
-    state: link
-    force: true
-  when: not ansible_check_mode
-  notify: Restart victorialogs
-
-- name: Systemd-Dienst
+- name: Aufbewahrung und Platzdeckel setzen
   ansible.builtin.template:
-    src: victorialogs.service.j2
-    dest: /etc/systemd/system/victorialogs.service
+    src: override.conf.j2
+    dest: /etc/systemd/system/victorialogs.service.d/10-homelab.conf
     mode: "0644"
   notify: Restart victorialogs
 
