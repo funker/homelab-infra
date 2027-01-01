@@ -1,0 +1,75 @@
+---
+# Vector liest die Container-Logs über die Docker-API, ohne an den Containern
+# etwas zu ändern. Wer in der Gruppe docker ist, hat praktisch root.
+- name: Benutzer vector
+  ansible.builtin.user:
+    name: vector
+    system: true
+    groups: [docker]
+    home: /var/lib/vector
+    shell: /usr/sbin/nologin
+
+# /home/jan ist 750. Vector darf nur hindurch zu den Traefik-Logs, nichts auflisten.
+- name: Paket acl
+  ansible.builtin.apt:
+    name: acl
+    state: present
+
+- name: Durchgang durch das Home-Verzeichnis
+  ansible.posix.acl:
+    path: /home/jan
+    entity: vector
+    etype: user
+    permissions: x
+    state: present
+  notify: Restart vector
+
+- name: Verzeichnisse
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    mode: "0755"
+  loop:
+    - {path: /etc/vector, owner: root}
+    - {path: /var/lib/vector, owner: vector}
+    - {path: "/opt/vector-{{ docker_log_versand_version }}", owner: root}
+
+- name: Vector herunterladen
+  ansible.builtin.get_url:
+    url: "https://github.com/vectordotdev/vector/releases/download/v{{ docker_log_versand_version }}/vector-{{ docker_log_versand_version }}-x86_64-unknown-linux-musl.tar.gz"
+    checksum: "sha256:{{ docker_log_versand_sha256 }}"
+    dest: "/opt/vector-{{ docker_log_versand_version }}/vector.tar.gz"
+    mode: "0644"
+
+- name: Vector entpacken
+  ansible.builtin.unarchive:
+    src: "/opt/vector-{{ docker_log_versand_version }}/vector.tar.gz"
+    dest: "/opt/vector-{{ docker_log_versand_version }}"
+    remote_src: true
+    extra_opts: [--strip-components=2, --no-same-owner]
+    creates: "/opt/vector-{{ docker_log_versand_version }}/bin/vector"
+  when: not ansible_check_mode
+  notify: Restart vector
+
+- name: Konfiguration
+  ansible.builtin.template:
+    src: vector.yaml.j2
+    dest: /etc/vector/vector.yaml
+    mode: "0644"
+  notify: Restart vector
+
+- name: Systemd-Dienst
+  ansible.builtin.template:
+    src: vector.service.j2
+    dest: /etc/systemd/system/vector.service
+    mode: "0644"
+  notify: Restart vector
+
+- name: Vector starten und beim Boot aktivieren
+  ansible.builtin.systemd_service:
+    name: vector
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode

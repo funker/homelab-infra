@@ -1,0 +1,39 @@
+# Verwaltet von Ansible (homelab-infra, Rolle docker_log_versand)
+data_dir: /var/lib/vector
+
+sources:
+  container:
+    type: docker_logs
+    exclude_containers: {{ docker_log_versand_ohne | to_json }}
+  dateien:
+    type: file
+    include: {{ docker_log_versand_dateien | to_json }}
+    # Beim ersten Start nicht den alten Bestand schicken
+    read_from: end
+
+transforms:
+  container_felder:
+    type: remap
+    inputs: [container]
+    source: |
+      . = {"message": .message, "timestamp": .timestamp, "stream": .stream,
+           "hostname": "{{ inventory_hostname }}", "app_name": .container_name}
+  datei_felder:
+    type: remap
+    inputs: [dateien]
+    source: |
+      name = replace!(basename!(.file), ".log", "")
+      . = {"message": .message, "timestamp": .timestamp,
+           "hostname": "{{ inventory_hostname }}", "app_name": "traefik-" + to_string!(name)}
+
+sinks:
+  dussel:
+    type: http
+    inputs: [container_felder, datei_felder]
+    uri: "{{ docker_log_versand_ziel }}/insert/jsonline?_stream_fields=hostname,app_name&_msg_field=message&_time_field=timestamp"
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    healthcheck:
+      enabled: false

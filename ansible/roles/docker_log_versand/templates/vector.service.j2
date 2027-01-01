@@ -1,0 +1,16 @@
+# Verwaltet von Ansible (homelab-infra, Rolle docker_log_versand)
+[Unit]
+Description=Vector (Docker-Logs an dussel)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+User=vector
+SupplementaryGroups=docker
+ExecStart=/opt/vector-{{ docker_log_versand_version }}/bin/vector --config /etc/vector/vector.yaml
+NoNewPrivileges=true
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
