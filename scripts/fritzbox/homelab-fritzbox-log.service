@@ -1,0 +1,8 @@
+# Nach ~/.config/systemd/user/ auf primus. Skripte vorher installieren:
+#   install -D -t ~/.local/lib/homelab-fritzbox-log scripts/fritzbox/fritz.py scripts/fritzbox/fritz-syslog.py
+[Unit]
+Description=Homelab: Fritzbox-Ereignisse an den Syslog-Server
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/lib/homelab-fritzbox-log/fritz-syslog.py
