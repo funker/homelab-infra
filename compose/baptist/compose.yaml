@@ -195,10 +195,10 @@ services:
       # Fernbedienung: Aufträge und Rückmeldung über Mosquitto in Home Assistant
       - MQTT_HOST=10.1.1.90
       - MQTT_USER=scanner
-      # Mails gehen nur an diese beiden Adressen
-      - SMTP_USER=jan@amundsen.cc
-      - MAIL_JAN=jan@amundsen.cc
-      - MAIL_STEFFI=steffi@amundsen.cc
+      # Mails gehen nur an diese beiden Adressen (Werte in .env)
+      - SMTP_USER=${SMTP_USER}
+      - MAIL1=${MAIL1}
+      - MAIL2=${MAIL2}
       - TZ=${TIMEZONE}
     volumes:
       - ./consume:/consume
