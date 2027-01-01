@@ -1,0 +1,40 @@
+---
+- name: Pakete installieren
+  ansible.builtin.apt:
+    name: [keepalived, curl]
+    state: present
+    install_recommends: false
+    update_cache: false
+  environment:
+    # auf vmdocker darf die Installation keine Dienste (Docker) neu starten
+    NEEDRESTART_MODE: l
+
+- name: Benutzer für das Prüfskript
+  ansible.builtin.user:
+    name: keepalived_script
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+
+- name: Prüfskript
+  ansible.builtin.copy:
+    src: check-traefik
+    dest: /usr/local/bin/check-traefik
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Konfiguration
+  ansible.builtin.template:
+    src: keepalived.conf.j2
+    dest: /etc/keepalived/keepalived.conf
+    mode: "0644"
+    validate: /usr/sbin/keepalived --config-test --use-file=%s
+  notify: Restart keepalived
+
+- name: Keepalived starten und beim Boot aktivieren
+  ansible.builtin.systemd_service:
+    name: keepalived
+    state: started
+    enabled: true
+  when: not ansible_check_mode
