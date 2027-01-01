@@ -1,0 +1,10 @@
+---
+# Zweiter Traefik auf gundel. Nicht Teil von site.yml, weil der Lauf
+# Router-Dateien und Token von vmdocker liest (dort wird nichts geändert).
+# Nach Änderungen an den Router-Dateien erneut laufen lassen:
+#   ansible-playbook playbooks/traefik-fallback.yml --diff
+- name: Zweiter Traefik
+  hosts: gundel
+  become: true
+  roles:
+    - traefik_fallback
