@@ -16,7 +16,7 @@ Dokumentation (inkl. Notfall-Anleitung) liegt im Repo
 | `compose/` | Compose-Dateien für Hosts ohne eigenes Repo (`am-nas-1`, `baptist`) |
 | `packer/` | Debian-13-Template für Proxmox |
 | `secrets/` | mit SOPS/age verschlüsselte Zugangsdaten (`*.sops.env`) |
-| `scripts/` | Einrichtung des Steuerrechners und der Lese-Zugänge, Cloudflare-Import, Fritzbox lesen per TR-064 (`fritzbox/fritz.py`), Erinnerung ans Protokoll |
+| `scripts/` | Einrichtung des Steuerrechners und der Lese-Zugänge, Cloudflare-Import, Fritzbox lesen per TR-064 (`fritzbox/fritz.py`), ihr Ereignisprotokoll an den Syslog-Server (`fritzbox/fritz-syslog.py`), Erinnerung ans Protokoll |
 | `CLAUDE.md` | Regeln für KI-Assistenten, verweist auf die Regeln in `funker/docs` |
 | `_migrate/` | alte Ansible-Vault-Datei, wird nach SOPS übernommen und dann gelöscht |
 
