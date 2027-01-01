@@ -1,0 +1,4 @@
+#!/bin/sh
+# Verwaltet von Ansible (homelab-infra, Rolle traefik_vip).
+# Jede HTTP-Antwort auf 443 zählt: Traefik läuft.
+exec curl -sk -o /dev/null --max-time 3 https://127.0.0.1/

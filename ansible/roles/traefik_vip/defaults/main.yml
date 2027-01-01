@@ -1,0 +1,9 @@
+---
+# Gemeinsame Adresse beider Traefik (außerhalb des DHCP-Bereichs .91-.180)
+traefik_vip_adresse: 10.1.1.200
+traefik_vip_router_id: 33
+traefik_vip_interface: eth0
+# Höchste Priorität hält die Adresse, solange Traefik dort antwortet
+traefik_vip_knoten:
+  vmdocker: {prioritaet: 150, state: MASTER}
+  gundel: {prioritaet: 100, state: BACKUP}

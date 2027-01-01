@@ -41,6 +41,10 @@ gundel (10.1.1.33) einen zweiten Traefik für die Ziele ein, die nicht auf
 vmdocker liegen. Router-Dateien und Cloudflare-Token liest der Lauf von
 vmdocker. Nach Änderungen an diesen Router-Dateien erneut ausführen.
 
+`ansible/playbooks/traefik-vip.yml` richtet mit keepalived die gemeinsame
+Adresse 10.1.1.200 ein: normal auf vmdocker, bei Ausfall von Traefik dort auf
+gundel.
+
 ## Sicherung von track
 
 `ansible/playbooks/backup-track.yml` (nicht Teil von `site.yml`) richtet auf

@@ -1,0 +1,35 @@
+# Verwaltet von Ansible (homelab-infra, Rolle traefik_vip)
+global_defs {
+    router_id {{ inventory_hostname }}
+    enable_script_security
+    script_user keepalived_script
+}
+
+vrrp_script check_traefik {
+    script /usr/local/bin/check-traefik
+    interval 2
+    timeout 4
+    fall 2
+    rise 5
+    init_fail
+}
+
+vrrp_instance traefik {
+    state {{ traefik_vip_knoten[inventory_hostname].state }}
+    interface {{ traefik_vip_interface }}
+    virtual_router_id {{ traefik_vip_router_id }}
+    priority {{ traefik_vip_knoten[inventory_hostname].prioritaet }}
+    advert_int 1
+    unicast_src_ip {{ ansible_host }}
+    unicast_peer {
+{% for h in traefik_vip_knoten if h != inventory_hostname %}
+        {{ hostvars[h].ansible_host }}
+{% endfor %}
+    }
+    virtual_ipaddress {
+        {{ traefik_vip_adresse }}/24
+    }
+    track_script {
+        check_traefik
+    }
+}

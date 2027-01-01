@@ -1,0 +1,9 @@
+---
+# Gemeinsame Adresse für vmdocker und gundel (keepalived). Auf vmdocker kommt
+# nur keepalived dazu, Docker und die Container bleiben unberührt.
+- name: Gemeinsame Adresse für Traefik
+  hosts: vmdocker:gundel
+  become: true
+  gather_facts: false
+  roles:
+    - traefik_vip
