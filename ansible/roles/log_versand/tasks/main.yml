@@ -23,6 +23,14 @@
   when: not log_versand_rsyslog.stat.exists
   notify: Restart rsyslog
 
+- name: rsyslog darf das Journal lesen
+  ansible.builtin.user:
+    name: syslog
+    groups: [systemd-journal]
+    append: true
+  when: log_versand_imjournal
+  notify: Restart rsyslog
+
 - name: Weiterleitung an dussel
   ansible.builtin.template:
     src: dussel.conf.j2
