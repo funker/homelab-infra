@@ -12,3 +12,6 @@
 
 - name: Syslog-Server
   ansible.builtin.import_playbook: victorialogs.yml
+
+- name: Log-Versand
+  ansible.builtin.import_playbook: log-versand.yml

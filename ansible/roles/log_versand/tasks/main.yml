@@ -1,0 +1,54 @@
+---
+- name: Ist rsyslog schon da?
+  ansible.builtin.stat:
+    path: /usr/sbin/rsyslogd
+  register: log_versand_rsyslog
+
+- name: rsyslog installieren
+  ansible.builtin.apt:
+    name: rsyslog
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+# Nur wo rsyslog neu ist: nicht zusätzlich nach /var/log schreiben (das Journal
+# hat alles schon). Wo es vorher lief, bleiben die lokalen Dateien.
+- name: Nur weiterleiten, nichts lokal schreiben
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/95-homelab-nur-weiterleiten.conf
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle log_versand)
+      stop
+    mode: "0644"
+  when: not log_versand_rsyslog.stat.exists
+  notify: Restart rsyslog
+
+- name: Weiterleitung an dussel
+  ansible.builtin.template:
+    src: dussel.conf.j2
+    dest: /etc/rsyslog.d/90-homelab-dussel.conf
+    mode: "0644"
+  notify: Restart rsyslog
+
+- name: Verzeichnis für Journald-Einstellungen
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Journal an rsyslog weitergeben
+  ansible.builtin.copy:
+    dest: /etc/systemd/journald.conf.d/20-homelab-syslog.conf
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle log_versand)
+      [Journal]
+      ForwardToSyslog=yes
+    mode: "0644"
+  notify: Restart journald für den Log-Versand
+
+- name: rsyslog aktivieren
+  ansible.builtin.systemd_service:
+    name: rsyslog
+    state: started
+    enabled: true
+  when: not ansible_check_mode

@@ -1,0 +1,16 @@
+---
+# Logs an dussel (Syslog-Server). Rückweg: auf dem Host
+#   rm /etc/rsyslog.d/90-homelab-dussel.conf /etc/systemd/journald.conf.d/20-homelab-syslog.conf
+#   systemctl restart systemd-journald rsyslog    (neu installiertes rsyslog: apt purge rsyslog)
+# vmdocker zusätzlich: systemctl disable --now vector
+- name: Journal an dussel schicken
+  hosts: log_versand
+  become: true
+  roles:
+    - log_versand
+
+- name: Docker- und Traefik-Logs an dussel schicken
+  hosts: vmdocker
+  become: true
+  roles:
+    - docker_log_versand
