@@ -1,0 +1,10 @@
+# Verwaltet von Ansible (homelab-infra, Rolle victorialogs)
+[Service]
+ExecStart=
+ExecStart=/opt/victorialogs/victoria-logs-prod \
+  -storageDataPath=/opt/victorialogs_data \
+  -retentionPeriod={{ victorialogs_retention }} \
+  -retention.maxDiskSpaceUsageBytes={{ victorialogs_max_disk }} \
+  -httpListenAddr=:9428 \
+  -syslog.listenAddr.tcp=:514 \
+  -syslog.listenAddr.udp=:514

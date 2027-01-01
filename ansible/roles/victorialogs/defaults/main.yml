@@ -1,8 +1,4 @@
 ---
-victorialogs_version: "1.57.0"
-victorialogs_release: "https://github.com/VictoriaMetrics/VictoriaLogs/releases/download/v{{ victorialogs_version }}/victoria-logs-linux-amd64-v{{ victorialogs_version }}"
-# SHA256 des Archivs (digest aus dem GitHub-Release)
-victorialogs_sha256: f4f6b09eb65ce29570ab80db615c324192069be4eeed80f5db5077bd9ac4273c
 victorialogs_retention: 30d
 # Deckel auf der 20-GB-Platte: die ältesten Tage fallen vorher weg
 victorialogs_max_disk: 12GiB
