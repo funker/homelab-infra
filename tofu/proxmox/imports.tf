@@ -156,3 +156,8 @@ import {
   to = proxmox_virtual_environment_container.dussel
   id = "trick/10075"
 }
+
+import {
+  to = proxmox_virtual_environment_container.franz
+  id = "trick/10076"
+}
