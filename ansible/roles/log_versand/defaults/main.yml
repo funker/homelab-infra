@@ -1,3 +1,5 @@
 ---
 log_versand_ziel: 10.1.1.75
 log_versand_port: 514
+# true, wo rsyslog vom Journal nichts bekommt (primus): dann liest es selbst
+log_versand_imjournal: false
