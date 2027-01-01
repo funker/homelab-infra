@@ -1,0 +1,19 @@
+---
+# Die CrowdSec-LAPI ist auf vmdocker auf 10.1.1.102:8087 veröffentlicht
+# (funker/docker, stacks/core.yaml), damit der Bouncer auf gundel die Sperrliste
+# holen kann. Docker umgeht ufw, deshalb sperrt eine Regel in DOCKER-USER alle
+# anderen Absender aus.
+- name: Dienst für die Firewall-Regel
+  ansible.builtin.template:
+    src: crowdsec-lapi-schutz.service.j2
+    dest: /etc/systemd/system/crowdsec-lapi-schutz.service
+    mode: "0644"
+  notify: Restart crowdsec-lapi-schutz
+
+- name: Regel setzen und beim Boot aktivieren
+  ansible.builtin.systemd_service:
+    name: crowdsec-lapi-schutz
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode
