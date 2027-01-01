@@ -146,3 +146,8 @@ import {
   to = proxmox_virtual_environment_container.klarabella
   id = "trick/10069"
 }
+
+import {
+  to = proxmox_virtual_environment_container.gundel
+  id = "trick/10033"
+}

@@ -1,0 +1,102 @@
+---
+- name: Benutzer traefik
+  ansible.builtin.user:
+    name: traefik
+    system: true
+    home: /var/lib/traefik
+    shell: /usr/sbin/nologin
+
+- name: Verzeichnisse
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: traefik
+    mode: "0750"
+  loop:
+    - {path: /etc/traefik, owner: root}
+    - {path: /etc/traefik/conf, owner: root}
+    - {path: /var/lib/traefik, owner: traefik}
+    - {path: "/opt/traefik-{{ traefik_fallback_version }}", owner: root}
+
+- name: Traefik herunterladen (Prüfsumme aus dem Release)
+  ansible.builtin.get_url:
+    url: "{{ traefik_fallback_release }}_linux_amd64.tar.gz"
+    checksum: "sha256:{{ traefik_fallback_release }}_checksums.txt"
+    dest: "/opt/traefik-{{ traefik_fallback_version }}/traefik.tar.gz"
+    mode: "0644"
+
+- name: Traefik entpacken
+  ansible.builtin.unarchive:
+    src: "/opt/traefik-{{ traefik_fallback_version }}/traefik.tar.gz"
+    dest: "/opt/traefik-{{ traefik_fallback_version }}"
+    remote_src: true
+    include: [traefik]
+    creates: "/opt/traefik-{{ traefik_fallback_version }}/traefik"
+  when: not ansible_check_mode
+  notify: Restart traefik
+
+- name: Aktive Version verlinken
+  ansible.builtin.file:
+    src: "/opt/traefik-{{ traefik_fallback_version }}/traefik"
+    dest: /usr/local/bin/traefik
+    state: link
+    force: true
+  when: not ansible_check_mode
+  notify: Restart traefik
+
+# Das Token steht nur auf der Quelle und hier, nie im Repo und nie in der Ausgabe.
+- name: Cloudflare-Token von der Quelle übernehmen
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.pipe', 'ssh ' ~ traefik_fallback_quelle ~ ' cat ' ~ traefik_fallback_quelle_repo ~ '/.secrets/cloudflare-dns-api-token') }}"
+    dest: /etc/traefik/cloudflare-dns-api-token
+    owner: traefik
+    group: traefik
+    mode: "0400"
+  no_log: true
+  diff: false
+  notify: Restart traefik
+
+# CrowdSec fehlt hier: die LAPI ist nur im Docker-Netz von vmdocker erreichbar.
+- name: Router-Dateien von der Quelle übernehmen
+  ansible.builtin.copy:
+    content: |
+      # Verwaltet von Ansible. Quelle: funker/docker traefik/config/conf/{{ item }}
+      {% set quelle = 'ssh ' ~ traefik_fallback_quelle ~ ' cat ' ~ traefik_fallback_quelle_repo %}
+      {% set c = lookup('ansible.builtin.pipe', quelle ~ '/traefik/config/conf/' ~ item) %}
+      {% if item == '_middlewares.yaml' %}
+      {% set y = c | from_yaml %}
+      {{ {'http': {'middlewares': y.http.middlewares | dict2items | rejectattr('key', 'equalto', 'crowdsec') | items2dict,
+                   'serversTransports': y.http.serversTransports}} | to_nice_yaml }}
+      {% else %}
+      {{ c }}
+      {% endif %}
+    dest: "/etc/traefik/conf/{{ item }}"
+    owner: root
+    group: traefik
+    mode: "0640"
+  loop: "{{ traefik_fallback_conf }}"
+
+- name: Statische Konfiguration
+  ansible.builtin.template:
+    src: traefik.yaml.j2
+    dest: /etc/traefik/traefik.yaml
+    owner: root
+    group: traefik
+    mode: "0640"
+  notify: Restart traefik
+
+- name: Systemd-Dienst
+  ansible.builtin.template:
+    src: traefik.service.j2
+    dest: /etc/systemd/system/traefik.service
+    mode: "0644"
+  notify: Restart traefik
+
+- name: Traefik starten und beim Boot aktivieren
+  ansible.builtin.systemd_service:
+    name: traefik
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode

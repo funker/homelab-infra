@@ -34,6 +34,13 @@ make help
 Maschinen, auch solche, die Ansible nicht verwaltet. `make ping` und `make site`
 sprechen nur die Verwaltungsgruppen an.
 
+## Zweiter Traefik (gundel)
+
+`ansible/playbooks/traefik-fallback.yml` (nicht Teil von `site.yml`) richtet auf
+gundel (10.1.1.33) einen zweiten Traefik für die Ziele ein, die nicht auf
+vmdocker liegen. Router-Dateien und Cloudflare-Token liest der Lauf von
+vmdocker. Nach Änderungen an diesen Router-Dateien erneut ausführen.
+
 ## Sicherung von track
 
 `ansible/playbooks/backup-track.yml` (nicht Teil von `site.yml`) richtet auf

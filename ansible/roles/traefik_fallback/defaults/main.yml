@@ -1,0 +1,22 @@
+---
+# Dieselbe Version wie auf vmdocker (funker/docs systeme/traefik.md)
+traefik_fallback_version: "3.8.3"
+traefik_fallback_release: >-
+  https://github.com/traefik/traefik/releases/download/v{{ traefik_fallback_version }}/traefik_v{{ traefik_fallback_version }}
+# Quelle der Router-Dateien und des Cloudflare-Tokens. Dort wird nur gelesen.
+traefik_fallback_quelle: vmdocker
+traefik_fallback_quelle_repo: docker
+# Nur Dateien, deren Ziele nicht auf vmdocker liegen und ohne authentik auskommen
+traefik_fallback_conf:
+  - _middlewares.yaml
+  - homeassistant.yaml
+  - synology-amnas1.yaml
+  - synology-amnas3.yaml
+  - synology-amnas4.yaml
+  - plex.yaml
+  - proxmox-bs1.yaml
+  - proxmox-tick.yaml
+  - proxmox-trick.yaml
+  - wazuh.yaml
+# Für Tests auf "staging" stellen
+traefik_fallback_certresolver_ca: "https://acme-v02.api.letsencrypt.org/directory"
