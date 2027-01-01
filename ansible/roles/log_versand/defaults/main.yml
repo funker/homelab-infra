@@ -1,5 +1,7 @@
 ---
 log_versand_ziel: 10.1.1.75
 log_versand_port: 514
+# Wie viel bei ausgefallenem dussel höchstens auf der Platte wartet
+log_versand_puffer: 100m
 # true, wo rsyslog vom Journal nichts bekommt (primus): dann liest es selbst
 log_versand_imjournal: false
