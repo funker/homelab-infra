@@ -12,13 +12,14 @@ services:
   ## Paperless-NGX
   paperless-broker:
     labels:
-      - "wud.display.name=Paperless – Redis"
-      - "wud.tag.include=^\\d+$$"
-    image: docker.io/library/redis:7
+      - "wud.display.name=Paperless – Valkey"
+      - "wud.tag.include=^9-alpine$$"
+    # Valkey statt Redis, wie in der Vorlage von Paperless. Hält nur die Warteschlange
+    image: docker.io/valkey/valkey:9-alpine
     container_name: paperless-broker
     restart: unless-stopped
     volumes:
-      - paperless-redisdata:/data
+      - paperless-valkeydata:/data
     networks:
       - paperless
 
@@ -27,14 +28,15 @@ services:
   paperless-db:
     labels:
       - "wud.display.name=Paperless – MariaDB"
-      - "wud.tag.include=^\\d+$$"
-    image: docker.io/library/mariadb:10
+      # 12.3 ist die LTS-Version (bis 2029), 13 nicht
+      - "wud.tag.include=^12\\.3$$"
+    image: docker.io/library/mariadb:12.3
     container_name: paperless-db
     restart: unless-stopped
     volumes:
-      - paperless-dbdata:/var/lib/mysql
+      - paperless-dbdata12:/var/lib/mysql
     environment:
-      - MARIADB_HOST=paperless
+      - MARIADB_AUTO_UPGRADE=1
       - MARIADB_DATABASE=paperless
       - MARIADB_USER_FILE=/run/secrets/paperless-dbuser
       - MARIADB_PASSWORD_FILE=/run/secrets/paperless-dbpass
@@ -51,8 +53,9 @@ services:
   paperless-gotenberg:
     labels:
       - "wud.display.name=Paperless – Gotenberg"
-      - "wud.tag.include=^\\d+\\.\\d+$$"
-    image: docker.io/gotenberg/gotenberg:8.38
+      # Nur 8.x: Paperless unterstützt Gotenberg 9 noch nicht (paperless-ngx Issue 14839)
+      - "wud.tag.include=^8\\.\\d+$$"
+    image: docker.io/gotenberg/gotenberg:8.40
     container_name: paperless-gotenberg
     restart: unless-stopped
     # The gotenberg chromium route is used to convert .eml files. We do not
@@ -267,8 +270,8 @@ services:
       - wud-socket
 
 volumes:
-  paperless-dbdata:
-  paperless-redisdata:
+  paperless-dbdata12:
+  paperless-valkeydata:
   wud-store:
 
 networks:
