@@ -1,0 +1,8 @@
+---
+# Syslog-Server (VictoriaLogs) auf dussel.
+#   ansible-playbook playbooks/victorialogs.yml --diff
+- name: Syslog-Server
+  hosts: dussel
+  become: true
+  roles:
+    - victorialogs

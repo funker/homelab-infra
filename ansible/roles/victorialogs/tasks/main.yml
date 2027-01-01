@@ -1,0 +1,89 @@
+---
+# Die Debian-Vorlage aktiviert SSH per Socket. Dann scheitert jedes "reload ssh"
+# ("Cannot bind any address") und der Dienst bleibt stehen.
+- name: Läuft SSH per Socket?
+  ansible.builtin.command: systemctl is-enabled ssh.socket
+  register: victorialogs_socket
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Auf den normalen SSH-Dienst umstellen
+  ansible.builtin.shell: |
+    systemctl disable --now ssh.socket
+    systemctl reset-failed ssh.service
+    systemctl enable ssh.service
+    systemctl restart ssh.service
+  changed_when: true
+  when: victorialogs_socket.stdout == "enabled"
+
+- name: Benutzer victorialogs
+  ansible.builtin.user:
+    name: victorialogs
+    system: true
+    home: /var/lib/victorialogs
+    shell: /usr/sbin/nologin
+
+- name: Verzeichnisse
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - {path: /var/lib/victorialogs, owner: victorialogs, mode: "0750"}
+    - {path: "/opt/victorialogs-{{ victorialogs_version }}", owner: root, mode: "0755"}
+
+- name: VictoriaLogs herunterladen
+  ansible.builtin.get_url:
+    url: "{{ victorialogs_release }}.tar.gz"
+    checksum: "sha256:{{ victorialogs_sha256 }}"
+    dest: "/opt/victorialogs-{{ victorialogs_version }}/victorialogs.tar.gz"
+    mode: "0644"
+
+- name: VictoriaLogs entpacken
+  ansible.builtin.unarchive:
+    src: "/opt/victorialogs-{{ victorialogs_version }}/victorialogs.tar.gz"
+    dest: "/opt/victorialogs-{{ victorialogs_version }}"
+    remote_src: true
+    creates: "/opt/victorialogs-{{ victorialogs_version }}/victoria-logs-prod"
+  when: not ansible_check_mode
+  notify: Restart victorialogs
+
+- name: Aktive Version verlinken
+  ansible.builtin.file:
+    src: "/opt/victorialogs-{{ victorialogs_version }}/victoria-logs-prod"
+    dest: /usr/local/bin/victoria-logs
+    state: link
+    force: true
+  when: not ansible_check_mode
+  notify: Restart victorialogs
+
+- name: Systemd-Dienst
+  ansible.builtin.template:
+    src: victorialogs.service.j2
+    dest: /etc/systemd/system/victorialogs.service
+    mode: "0644"
+  notify: Restart victorialogs
+
+- name: Paket nftables
+  ansible.builtin.apt:
+    name: nftables
+    state: present
+
+- name: Firewall-Regeln
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    mode: "0755"
+    validate: /usr/sbin/nft -c -f %s
+  notify: Reload nftables
+
+- name: Dienste starten und beim Boot aktivieren
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+    daemon_reload: true
+  loop: [nftables, victorialogs]
+  when: not ansible_check_mode

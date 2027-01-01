@@ -1,0 +1,14 @@
+#!/usr/sbin/nft -f
+# Verwaltet von Ansible (homelab-infra, Rolle victorialogs)
+table inet victorialogs
+delete table inet victorialogs
+table inet victorialogs {
+  chain input {
+    type filter hook input priority 0; policy accept;
+    iif "lo" accept
+    ip saddr { {{ victorialogs_http_quellen | join(', ') }} } tcp dport 9428 accept
+    tcp dport 9428 drop
+    ip saddr { {{ victorialogs_syslog_quellen | join(', ') }} } meta l4proto { tcp, udp } th dport 514 accept
+    meta l4proto { tcp, udp } th dport 514 drop
+  }
+}
