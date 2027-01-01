@@ -48,7 +48,9 @@
 # Das Token steht nur auf der Quelle und hier, nie im Repo und nie in der Ausgabe.
 - name: Cloudflare-Token von der Quelle übernehmen
   ansible.builtin.copy:
-    content: "{{ lookup('ansible.builtin.pipe', 'ssh ' ~ traefik_fallback_quelle ~ ' cat ' ~ traefik_fallback_quelle_repo ~ '/.secrets/cloudflare-dns-api-token') }}"
+    content: >-
+      {{ lookup('ansible.builtin.pipe', 'ssh ' ~ traefik_fallback_quelle ~ ' cat '
+      ~ traefik_fallback_quelle_repo ~ '/.secrets/cloudflare-dns-api-token') }}
     dest: /etc/traefik/cloudflare-dns-api-token
     owner: traefik
     group: traefik
