@@ -1,10 +1,10 @@
 # Verwaltet von Ansible (homelab-infra, Rolle log_versand)
-# Alles an dussel. Ist dussel weg, wartet die Schlange (höchstens 100 MB).
+# Alles an dussel. Ist dussel weg, wartet die Schlange (höchstens {{ log_versand_puffer }}).
 {% if log_versand_imjournal %}
 module(load="imjournal" StateFile="homelab-journal.state" IgnorePreviousMessages="on")
 {% endif %}
 *.* action(type="omfwd" target="{{ log_versand_ziel }}" port="{{ log_versand_port }}" protocol="tcp"
            template="RSYSLOG_SyslogProtocol23Format"
            queue.type="LinkedList" queue.filename="homelab_dussel" queue.size="10000"
-           queue.maxDiskSpace="100m" queue.saveOnShutdown="on"
+           queue.maxDiskSpace="{{ log_versand_puffer }}" queue.saveOnShutdown="on"
            action.resumeRetryCount="-1")
