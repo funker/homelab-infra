@@ -1,0 +1,14 @@
+# Nach ~/.config/systemd/user/ auf primus. Skript vorher installieren:
+#   install -D -t ~/.local/lib/homelab-ap-log scripts/unifi-ap-log/ap-log.py
+#   systemctl --user enable --now homelab-ap-log@{ap1,ap2,ap3}
+[Unit]
+Description=Homelab: Log von %i an den Syslog-Server
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/lib/homelab-ap-log/ap-log.py %i
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=default.target
