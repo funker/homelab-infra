@@ -1,0 +1,48 @@
+---
+- name: Verzeichnis für das Prüfskript anlegen
+  ansible.builtin.file:
+    path: /usr/local/lib/homelab-log-alarm
+    state: directory
+    mode: "0755"
+
+- name: Skript und Regeln ablegen
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "/usr/local/lib/homelab-log-alarm/{{ item.src }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: log-alarm.py, mode: "0755" }
+    - { src: rules.json, mode: "0644" }
+
+- name: Verzeichnis für die Zugangsdaten anlegen
+  ansible.builtin.file:
+    path: /etc/homelab-log-alarm
+    state: directory
+    mode: "0700"
+
+- name: Zugangsdaten ablegen
+  ansible.builtin.template:
+    src: env.j2
+    dest: /etc/homelab-log-alarm/env
+    mode: "0600"
+  no_log: true
+
+- name: Units ablegen
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - homelab-log-alarm.service
+    - homelab-log-alarm.timer
+  notify: Systemd neu einlesen
+
+- name: Units einlesen, bevor der Timer startet
+  ansible.builtin.meta: flush_handlers
+
+- name: Timer einschalten
+  ansible.builtin.systemd_service:
+    name: homelab-log-alarm.timer
+    enabled: true
+    state: started
+  when: not ansible_check_mode

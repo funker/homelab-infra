@@ -1,0 +1,6 @@
+---
+# Log-Alarme: Regeln in files/rules.json, Programm in files/log-alarm.py.
+log_alarm_user: jan # braucht Docker (Adresse des Apprise-Containers)
+# Liegen nur auf dem Steuerrechner, nie im Repo (Rechte 600):
+log_alarm_telegram_env: "{{ lookup('env', 'HOME') }}/.config/homelab-abgleich.env" # TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
+log_alarm_push_datei: "{{ lookup('env', 'HOME') }}/.config/homelab-log-alarm.push" # Push-URL in Uptime Kuma, ohne "?..."

@@ -1,0 +1,128 @@
+{
+  "victorialogs": "http://10.1.1.75:9428",
+  "wiederholung_stunden": 6,
+  "hosts": {
+    "tick": {
+      "minuten": 30
+    },
+    "trick": {
+      "minuten": 30
+    },
+    "vmdocker": {
+      "minuten": 30
+    },
+    "gilbert.webdesjan.lan": {
+      "minuten": 30
+    },
+    "gundel": {
+      "minuten": 30
+    },
+    "klarabella": {
+      "minuten": 30
+    },
+    "donald": {
+      "minuten": 30
+    },
+    "homeassistant": {
+      "minuten": 60
+    },
+    "primus": {
+      "minuten": 60
+    },
+    "ap1": {
+      "minuten": 120
+    },
+    "ap2": {
+      "minuten": 120
+    },
+    "ap3": {
+      "minuten": 120
+    },
+    "track": {
+      "minuten": 180
+    },
+    "pbs1": {
+      "minuten": 180
+    },
+    "dussel": {
+      "minuten": 180
+    },
+    "oracleolaf": {
+      "minuten": 180
+    },
+    "alfons": {
+      "minuten": 180
+    },
+    "baptist": {
+      "minuten": 180
+    },
+    "daniel": {
+      "minuten": 180
+    },
+    "dorette": {
+      "minuten": 180
+    },
+    "franz": {
+      "minuten": 180
+    },
+    "frieda": {
+      "minuten": 180
+    },
+    "helferlein": {
+      "minuten": 180
+    },
+    "ludwig": {
+      "minuten": 180
+    },
+    "millie": {
+      "minuten": 180
+    },
+    "newton": {
+      "minuten": 180
+    },
+    "pammy": {
+      "minuten": 180
+    },
+    "pihole": {
+      "minuten": 180
+    },
+    "tammy": {
+      "minuten": 180
+    },
+    "thomas": {
+      "minuten": 180
+    },
+    "victor": {
+      "minuten": 180
+    },
+    "am-nas-1": {
+      "minuten": 30,
+      "ruhe": [
+        "01:45",
+        "07:30"
+      ]
+    }
+  },
+  "regeln": [
+    {
+      "name": "platte",
+      "titel": "💽 Platte/Dateisystem",
+      "filter": "(app_name:in(kernel,smartd,zed) (\"I/O error\" or \"EXT4-fs error\" or \"BTRFS error\" or \"BTRFS critical\" or \"Medium Error\" or \"critical medium error\" or \"Unrecovered read error\" or \"UncorrectableError\" or \"Offline uncorrectable\" or \"Currently unreadable\" or \"FAILED SMART\" or \"Disk failure\" or \"zio pool\" or ~\"nvme[0-9]+: .*timeout\")) or (hostname:~\"nas\" app_name:System (i(\"degraded\") or i(\"crashed\") or i(\"bad sector\") or i(\"I/O error\")))"
+    },
+    {
+      "name": "hardware",
+      "titel": "🌡️ Speicher/Temperatur/Spannung",
+      "filter": "(app_name:kernel (i(\"out of memory\") or \"oom-kill\" or \"oom_reaper\" or i(\"under-voltage\") or i(\"undervoltage\") or i(\"temperature above threshold\") or i(\"critical temperature\") or i(\"thermal shutdown\"))) or (app_name:systemd \"killed by the OOM killer\") or (hostname:~\"nas\" app_name:System (i(\"overheat\") or i(\"temperature\")))"
+    },
+    {
+      "name": "dienst",
+      "titel": "⚙️ Dienst fehlgeschlagen",
+      "filter": "app_name:systemd (\"Failed with result\" or \"Failed to start\")"
+    },
+    {
+      "name": "backup",
+      "titel": "🗄️ Backup fehlgeschlagen",
+      "filter": "(app_name:in(vzdump,pvescheduler,pvedaemon,proxmox-backup-proxy,proxmox-backup-api) (\"ERROR: Backup of VM\" or \"Backup job finished with errors\" or \"job errors\" or \"backup failed\" or (\"TASK ERROR\" and i(\"backup\")))) or (hostname:~\"nas\" i(\"backup\") (i(\"failed\") or i(\"fehlgeschlagen\")) -app_name:Connection)"
+    }
+  ]
+}
