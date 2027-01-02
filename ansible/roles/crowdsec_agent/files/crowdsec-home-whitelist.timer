@@ -1,0 +1,9 @@
+[Unit]
+Description=CrowdSec: Heim-IP regelmäßig prüfen
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

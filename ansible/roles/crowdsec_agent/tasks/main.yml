@@ -1,0 +1,179 @@
+---
+- name: Paketquelle, Schlüssel
+  ansible.builtin.copy:
+    src: crowdsec.asc
+    dest: /etc/apt/keyrings/crowdsec.asc
+    mode: "0644"
+
+- name: Paketquelle eintragen
+  ansible.builtin.copy:
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle crowdsec_agent)
+      deb [signed-by=/etc/apt/keyrings/crowdsec.asc] https://packagecloud.io/crowdsec/crowdsec/any any main
+    dest: /etc/apt/sources.list.d/crowdsec.list
+    mode: "0644"
+  register: crowdsec_agent_quelle_neu
+
+# Debian liefert eine eigene, alte Version; die aus der CrowdSec-Quelle hat Vorrang
+- name: Vorrang für die CrowdSec-Quelle
+  ansible.builtin.copy:
+    content: |
+      Package: crowdsec
+      Pin: release o=packagecloud.io/crowdsec/crowdsec
+      Pin-Priority: 900
+    dest: /etc/apt/preferences.d/crowdsec
+    mode: "0644"
+
+- name: Verzeichnis für die CrowdSec-Konfiguration
+  ansible.builtin.file:
+    path: /etc/crowdsec/acquis.d
+    state: directory
+    mode: "0755"
+
+# Liegen beide Dateien schon da, legt das Paket keine eigene LAPI und kein
+# Konto bei der CrowdSec-Zentrale an.
+- name: Zugang zur LAPI vorhanden?
+  ansible.builtin.stat:
+    path: /etc/crowdsec/local_api_credentials.yaml
+    get_checksum: false
+  register: crowdsec_agent_zugang
+
+- name: Agent an der LAPI anmelden
+  ansible.builtin.command: >-
+    ssh {{ crowdsec_agent_quelle }} docker exec crowdsec cscli machines add {{ inventory_hostname }}
+    --auto --force --url {{ crowdsec_agent_lapi }} -f -
+  delegate_to: localhost
+  become: false
+  register: crowdsec_agent_neu
+  changed_when: true
+  no_log: true
+  when:
+    - not ansible_check_mode
+    - not crowdsec_agent_zugang.stat.exists or crowdsec_agent_zugang.stat.size < 20
+
+- name: Zugang ablegen
+  ansible.builtin.copy:
+    # cscli 1.8 schreibt den Zugang bei "-f -" nach stderr, samt Meldung davor
+    content: >-
+      {{ dict((crowdsec_agent_neu.stdout_lines + crowdsec_agent_neu.stderr_lines)
+      | select('match', '(url|login|password): ') | map('split', ': ')) | to_nice_yaml }}
+    dest: /etc/crowdsec/local_api_credentials.yaml
+    mode: "0600"
+  no_log: true
+  diff: false
+  when: crowdsec_agent_neu is not skipped
+
+- name: Leerer Zugang zur Zentrale (wird nicht benutzt)
+  ansible.builtin.copy:
+    content: ""
+    dest: /etc/crowdsec/online_api_credentials.yaml
+    force: false
+    mode: "0600"
+
+- name: Eigene LAPI abschalten
+  ansible.builtin.copy:
+    content: |
+      # Verwaltet von Ansible: nur Agent, entschieden wird auf vmdocker
+      api:
+        server:
+          enable: false
+    dest: /etc/crowdsec/config.yaml.local
+    mode: "0644"
+  notify: Restart crowdsec
+
+- name: CrowdSec-Agent installieren
+  ansible.builtin.apt:
+    name: "crowdsec={{ crowdsec_agent_version }}"
+    state: present
+    update_cache: "{{ crowdsec_agent_quelle_neu is changed }}"
+  when: not ansible_check_mode
+
+- name: Collections installieren
+  ansible.builtin.command: cscli collections install {{ crowdsec_agent_collections | join(' ') }}
+  register: crowdsec_agent_coll
+  changed_when: "'Enabling' in crowdsec_agent_coll.stdout + crowdsec_agent_coll.stderr"
+  notify: Restart crowdsec
+  when: not ansible_check_mode
+
+# "cscli setup" legt bei der Installation eigene Quellen an. Gelesen wird nur,
+# was in crowdsec_agent_acquis steht.
+- name: Automatisch angelegte Quellen suchen
+  ansible.builtin.find:
+    paths: /etc/crowdsec/acquis.d
+    patterns: "setup.*.yaml"
+  register: crowdsec_agent_setup
+
+- name: Automatisch angelegte Quellen entfernen
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ crowdsec_agent_setup.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+  notify: Restart crowdsec
+
+- name: Quellen des Agents
+  ansible.builtin.copy:
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle crowdsec_agent)
+      {{ item.value | to_nice_yaml }}
+    dest: "/etc/crowdsec/acquis.d/{{ item.key }}"
+    mode: "0644"
+  loop: "{{ crowdsec_agent_acquis | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  notify: Restart crowdsec
+
+- name: Eigene Netze nie sperren
+  ansible.builtin.copy:
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle crowdsec_agent)
+      {{ {'name': 'local/eigene-netze', 'description': 'Eigene Netze nie sperren',
+          'whitelist': {'reason': 'eigene Netze', 'cidr': crowdsec_agent_eigene_netze,
+                        'ip': crowdsec_agent_eigene_adressen}} | to_nice_yaml }}
+    dest: /etc/crowdsec/parsers/s02-enrich/eigene-netze.yaml
+    mode: "0644"
+  notify: Restart crowdsec
+  when: not ansible_check_mode
+
+# Wie update-home-whitelist.sh auf vmdocker: gundel hängt am selben Anschluss
+- name: Curl für die Abfrage der Heim-IP
+  ansible.builtin.apt:
+    name: curl
+    state: present
+
+- name: Skript für die Heim-IP
+  ansible.builtin.copy:
+    src: home-whitelist
+    dest: /usr/local/bin/crowdsec-home-whitelist
+    mode: "0755"
+
+- name: Dienst und Timer für die Heim-IP
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - crowdsec-home-whitelist.service
+    - crowdsec-home-whitelist.timer
+
+- name: Heim-IP sofort eintragen
+  ansible.builtin.command: /usr/local/bin/crowdsec-home-whitelist
+  register: crowdsec_agent_wl
+  changed_when: "'aktualisiert' in crowdsec_agent_wl.stdout"
+  when: not ansible_check_mode
+
+- name: Timer für die Heim-IP
+  ansible.builtin.systemd_service:
+    name: crowdsec-home-whitelist.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode
+
+- name: CrowdSec starten und beim Boot aktivieren
+  ansible.builtin.systemd_service:
+    name: crowdsec
+    state: started
+    enabled: true
+  when: not ansible_check_mode

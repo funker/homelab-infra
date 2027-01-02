@@ -9,10 +9,14 @@ log:
   format: common
   level: WARN
 
+# wie auf vmdocker, CrowdSec wertet die Datei aus
 accessLog:
   format: common
+  filePath: /var/log/traefik/access.log
   filters:
     statusCodes:
+      - "200"
+      - "300-302"
       - "400-599"
 
 # API nur auf localhost, zum Prüfen der Router

@@ -145,6 +145,39 @@
     mode: "0640"
   loop: "{{ traefik_fallback_conf }}"
 
+- name: Verzeichnis für das Accesslog
+  ansible.builtin.file:
+    path: /var/log/traefik
+    state: directory
+    owner: traefik
+    group: traefik
+    mode: "0750"
+
+- name: Logrotate installieren
+  ansible.builtin.apt:
+    name: logrotate
+    state: present
+
+- name: Accesslog rotieren
+  ansible.builtin.copy:
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle traefik_fallback)
+      /var/log/traefik/*.log {
+          daily
+          rotate 7
+          maxsize 50M
+          compress
+          delaycompress
+          missingok
+          notifempty
+          create 0640 traefik traefik
+          postrotate
+              systemctl kill --signal=USR1 traefik.service
+          endscript
+      }
+    dest: /etc/logrotate.d/traefik
+    mode: "0644"
+
 - name: Statische Konfiguration
   ansible.builtin.template:
     src: traefik.yaml.j2
