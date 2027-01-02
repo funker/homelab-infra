@@ -108,12 +108,14 @@ def treffer(regeln, stand, jetzt, seit):
                 gemeldet[schluessel] = [zuletzt, unterdrueckt + g["n"]]
                 continue
             gemeldet[schluessel] = [jetzt, 0]
-            b = buendel.setdefault(g["host"], {"n": 0, "arten": 0, "text": g["text"]})
+            b = buendel.setdefault(g["host"], {"n": 0, "texte": []})
             b["n"] += g["n"] + unterdrueckt
-            b["arten"] += 1
+            b["texte"].append(schwaerzen(g["text"])[:150])
         for host, b in buendel.items():
-            mehr = f" ({b['n']}×, {b['arten']} Arten)" if b["arten"] > 1 else f" ({b['n']}×)" if b["n"] > 1 else ""
-            meldungen.append(f"{regel['titel']} auf {host}{mehr}:\n{schwaerzen(b['text'])[:250]}")
+            arten = len(b["texte"])
+            mehr = f" ({b['n']}×, {arten} Arten)" if arten > 1 else f" ({b['n']}×)" if b["n"] > 1 else ""
+            zeilen = b["texte"][:5] + ([f"… und {arten - 5} weitere"] if arten > 5 else [])
+            meldungen.append(f"{regel['titel']} auf {host}{mehr}:\n" + "\n".join(zeilen))
     for schluessel, wann in list(gesehen.items()):
         if jetzt - wann > 86400:
             del gesehen[schluessel]
@@ -131,7 +133,9 @@ def apprise_adresse():
 def senden(text):
     if len(text) > MAX_TEXT:
         text = text[:MAX_TEXT] + "\n… gekürzt, alles in https://logs.webdesjan.de/select/vmui/"
-    ziel = f"tgram://{os.environ['TELEGRAM_TOKEN']}/{os.environ['TELEGRAM_CHAT_ID']}"
+    # Apprise wartet sonst nur 4 s auf Telegram: Die Nachricht kommt an, gilt aber als
+    # gescheitert und wird beim nächsten Lauf noch einmal geschickt.
+    ziel = f"tgram://{os.environ['TELEGRAM_TOKEN']}/{os.environ['TELEGRAM_CHAT_ID']}?cto=10&rto=30"
     anfrage = urllib.request.Request(
         apprise_adresse(),
         json.dumps({"urls": ziel, "title": "Homelab-Logs", "body": text}).encode(),

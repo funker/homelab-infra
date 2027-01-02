@@ -117,7 +117,7 @@
     {
       "name": "dienst",
       "titel": "⚙️ Dienst fehlgeschlagen",
-      "filter": "app_name:systemd (\"Failed with result\" or \"Failed to start\")"
+      "filter": "app_name:systemd \"Failed with result\" -~\"homelab-((backup|dns|gundel|dussel|franz)-check|log-alarm)[.]service\""
     },
     {
       "name": "backup",
