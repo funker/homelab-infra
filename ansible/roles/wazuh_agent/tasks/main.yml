@@ -1,0 +1,64 @@
+---
+- name: Signaturschlüssel von Wazuh
+  ansible.builtin.get_url:
+    url: https://packages.wazuh.com/key/GPG-KEY-WAZUH
+    dest: /usr/share/keyrings/wazuh.asc
+    mode: "0644"
+
+- name: Paketquelle von Wazuh
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/wazuh.list
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle wazuh_agent)
+      deb [signed-by=/usr/share/keyrings/wazuh.asc] https://packages.wazuh.com/4.x/apt/ stable main
+    mode: "0644"
+  register: wazuh_agent_quelle
+
+- name: Version festnageln
+  ansible.builtin.copy:
+    dest: /etc/apt/preferences.d/wazuh-agent
+    content: |
+      # Verwaltet von Ansible (homelab-infra, Rolle wazuh_agent)
+      Package: wazuh-agent
+      Pin: version {{ wazuh_agent_version }}
+      Pin-Priority: 1001
+    mode: "0644"
+
+- name: Agent installieren
+  ansible.builtin.apt:
+    name: "wazuh-agent={{ wazuh_agent_version }}"
+    state: present
+    update_cache: true
+    allow_change_held_packages: false
+  environment:
+    WAZUH_MANAGER: "{{ wazuh_agent_manager }}"
+    WAZUH_AGENT_NAME: "{{ inventory_hostname }}"
+
+- name: Paket zurückhalten
+  ansible.builtin.dpkg_selections:
+    name: wazuh-agent
+    selection: hold
+
+# Nur beobachten: der Manager darf auf den Hosts nichts ausführen.
+- name: Active Response aus
+  ansible.builtin.replace:
+    path: /var/ossec/etc/ossec.conf
+    regexp: '(<active-response>\s*<disabled>)no(</disabled>)'
+    replace: '\1yes\2'
+  notify: Restart wazuh-agent
+
+- name: Ausnahmen der Dateiüberwachung
+  ansible.builtin.lineinfile:
+    path: /var/ossec/etc/ossec.conf
+    insertafter: '^\s*<syscheck>'
+    line: "    <ignore>{{ item }}</ignore>"
+  loop: "{{ wazuh_agent_fim_ausnahmen }}"
+  notify: Restart wazuh-agent
+
+- name: Agent läuft
+  ansible.builtin.systemd_service:
+    name: wazuh-agent
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: not ansible_check_mode
