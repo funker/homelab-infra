@@ -1,0 +1,12 @@
+[Unit]
+Description=Homelab: Logs prüfen und Auffälligkeiten an Telegram melden
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User={{ log_alarm_user }}
+EnvironmentFile=/etc/homelab-log-alarm/env
+StateDirectory=homelab-log-alarm
+ExecStart=/usr/local/lib/homelab-log-alarm/log-alarm.py --seit 2h
+TimeoutStartSec=600

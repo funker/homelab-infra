@@ -1,0 +1,9 @@
+---
+# Log-Alarme nach Telegram (läuft auf vmdocker, liest die Logs auf dussel).
+#   ansible-playbook playbooks/log-alarm.yml --diff
+# Abschalten: systemctl disable --now homelab-log-alarm.timer auf vmdocker, Monitor in Uptime Kuma pausieren.
+- name: Log-Alarme
+  hosts: vmdocker
+  become: true
+  roles:
+    - log_alarm

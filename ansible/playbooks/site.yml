@@ -15,3 +15,6 @@
 
 - name: Log-Versand
   ansible.builtin.import_playbook: log-versand.yml
+
+- name: Log-Alarme
+  ansible.builtin.import_playbook: log-alarm.yml
