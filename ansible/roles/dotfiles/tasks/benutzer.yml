@@ -1,0 +1,38 @@
+---
+- name: "Dotfiles einrichten für {{ dotfiles_konto }}"
+  become: true
+  become_user: "{{ dotfiles_konto }}"
+  vars:
+    dotfiles_home: "{{ '/root' if dotfiles_konto == 'root' else '/home/' ~ dotfiles_konto }}"
+  block:
+    - name: Dotfiles-Repo holen oder aktualisieren  # noqa: latest[git]
+      ansible.builtin.git:
+        repo: "{{ dotfiles_repo }}"
+        dest: "{{ dotfiles_home }}/dotfiles"
+        version: "{{ dotfiles_version }}"
+        depth: 1
+        update: true
+
+    - name: Vorgabe-Dateien des Systems beiseitelegen
+      ansible.builtin.shell:
+        cmd: if [ -f "{{ item }}" ] && [ ! -L "{{ item }}" ]; then mv "{{ item }}" "{{ item }}.vor-dotfiles"; echo verschoben; fi
+        chdir: "{{ dotfiles_home }}"
+      loop: "{{ dotfiles_replace }}"
+      register: dotfiles_moved
+      changed_when: "'verschoben' in dotfiles_moved.stdout"
+
+    - name: Links auf entfernte Dateien löschen
+      ansible.builtin.command:
+        cmd: find . -maxdepth 4 -xtype l -lname "*dotfiles/*" -print -delete
+        chdir: "{{ dotfiles_home }}"
+      register: dotfiles_tot
+      changed_when: dotfiles_tot.stdout | length > 0
+
+    # --no-folding: sonst wird ~/.local selbst ein Link ins Repo, und
+    # pipx oder Claude Code schreiben ihre Programme dort hinein.
+    - name: Dotfiles verlinken (stow)
+      ansible.builtin.command:
+        cmd: stow --verbose=1 --no-folding --target=. --dir=dotfiles .
+        chdir: "{{ dotfiles_home }}"
+      register: dotfiles_stow
+      changed_when: "'LINK' in dotfiles_stow.stderr"

@@ -1,0 +1,10 @@
+---
+# Shell-Umgebung auf allen Linux-Maschinen: VMs, LXCs, Nodes, Cloud.
+# Nicht dabei: NAS (DSM), Home Assistant, pfSense. Gestoppte Gäste fehlen in
+# den Gruppen und kommen beim Einschalten dazu.
+#   ansible-playbook playbooks/dotfiles.yml
+- name: Dotfiles
+  hosts: linux:log_versand
+  become: true
+  roles:
+    - dotfiles
