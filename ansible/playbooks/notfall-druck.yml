@@ -1,0 +1,9 @@
+---
+# Richtet auf dem Steuerrechner den monatlichen Ausdruck des Notfall-Handbuchs
+# ein. Pausiert (notfall_druck_aktiv: false), nicht Teil von site.yml.
+#   ansible-playbook playbooks/notfall-druck.yml --check --diff
+- name: Notfall-Handbuch ausdrucken
+  hosts: mgmt
+  become: true
+  roles:
+    - notfall_druck

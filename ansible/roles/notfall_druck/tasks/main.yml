@@ -1,0 +1,52 @@
+---
+- name: Werkzeuge installieren
+  ansible.builtin.apt:
+    name: [cups-client, curl, git]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Skript ablegen
+  ansible.builtin.copy:
+    src: notfall-drucken
+    dest: /usr/local/bin/notfall-drucken
+    mode: "0755"
+
+- name: Units ablegen
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    mode: "0644"
+  loop:
+    - notfall-druck.service
+    - notfall-druck-fehler.service
+    - notfall-druck.timer
+  notify: Reload systemd
+
+- name: Warteschlange für den Brother auf dem Druckserver anlegen
+  ansible.builtin.command:
+    argv:
+      - lpadmin
+      - -p
+      - "{{ notfall_druck_queue }}"
+      - -E
+      - -v
+      - "{{ notfall_druck_drucker_uri }}"
+      - -m
+      - everywhere
+      - -o
+      - printer-is-shared=true
+    creates: "/etc/cups/ppd/{{ notfall_druck_queue }}.ppd"
+  delegate_to: "{{ notfall_druck_cups_host }}"
+  when: notfall_druck_aktiv
+
+- name: Units neu einlesen, bevor der Timer angefasst wird
+  ansible.builtin.meta: flush_handlers
+
+- name: Timer ein- oder ausschalten
+  ansible.builtin.systemd_service:
+    name: notfall-druck.timer
+    enabled: "{{ notfall_druck_aktiv }}"
+    state: "{{ 'started' if notfall_druck_aktiv else 'stopped' }}"
+  # im Trockenlauf gibt es die Unit noch nicht
+  when: not ansible_check_mode

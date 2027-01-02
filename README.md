@@ -12,7 +12,7 @@ Dokumentation (inkl. Notfall-Anleitung) liegt im Repo
 | `tofu/proxmox` | VMs und LXCs im Cluster (Provider bpg/proxmox) |
 | `tofu/cloudflare` | DNS-Zone webdesjan.de |
 | `tofu/backend.hcl` | gemeinsamer State-Speicher (Cloudflare R2, verschlüsselt) |
-| `ansible/` | Inventar, Playbooks, Rollen (`common`, `docker_host`, `dotfiles`, `track_backup`) |
+| `ansible/` | Inventar, Playbooks, Rollen (`common`, `docker_host`, `dotfiles`, `track_backup`, `notfall_druck`) |
 | `compose/` | Compose-Dateien für Hosts ohne eigenes Repo (`am-nas-1`, `baptist`) |
 | `packer/` | Debian-13-Template für Proxmox |
 | `secrets/` | mit SOPS/age verschlüsselte Zugangsdaten (`*.sops.env`) |
@@ -70,6 +70,15 @@ gundel.
 `ansible/playbooks/backup-track.yml` (nicht Teil von `site.yml`) richtet auf
 primus einen Timer ein, der täglich die Konfiguration von track holt. Anleitung:
 [track wiederherstellen](https://github.com/funker/docs/blob/main/anleitungen/track-wiederherstellen.md).
+
+## Ausdruck des Notfall-Handbuchs (pausiert)
+
+`ansible/playbooks/notfall-druck.yml` (nicht Teil von `site.yml`) richtet auf
+primus einen Timer ein, der am 1. jedes Monats das
+[Notfall-Handbuch](https://github.com/funker/docs/blob/main/notfall/notfall-handbuch.pdf)
+auf dem Brother druckt, wenn sich sein Inhalt seit dem letzten Ausdruck geändert
+hat. `notfall_druck_aktiv` steht auf `false` (Jan, 02.01.2027: erst nach den
+großen Umbauten). Noch nicht ausgerollt und nicht am Drucker getestet.
 
 Grundregel: erst `make plan` bzw. `make check` (ändert nichts), dann
 `make apply` bzw. `make site`.

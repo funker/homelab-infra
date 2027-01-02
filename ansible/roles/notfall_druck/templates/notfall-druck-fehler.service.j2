@@ -1,0 +1,10 @@
+# Verwaltet von Ansible (homelab-infra, Rolle notfall_druck)
+[Unit]
+Description=Meldung: Ausdruck des Notfall-Handbuchs gescheitert
+
+[Service]
+Type=oneshot
+User={{ notfall_druck_user }}
+Environment=CUPS_SERVER={{ notfall_druck_cups_server }} QUEUE={{ notfall_druck_queue }}
+EnvironmentFile={{ notfall_druck_telegram_env }}
+ExecStart=/usr/local/bin/notfall-drucken --fehler
