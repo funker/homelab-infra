@@ -1,0 +1,9 @@
+# Wazuh-Agents (Versuch bis 30.01.2027). Rückweg je Host:
+#   apt-mark unhold wazuh-agent && apt purge -y wazuh-agent
+#   rm /etc/apt/sources.list.d/wazuh.list /etc/apt/preferences.d/wazuh-agent /usr/share/keyrings/wazuh.asc
+# und auf victor: /var/ossec/bin/manage_agents -r <ID>
+- name: Wazuh-Agent
+  hosts: wazuh_agent
+  become: true
+  roles:
+    - wazuh_agent

@@ -1,0 +1,5 @@
+---
+wazuh_agent_manager: 10.1.1.32   # victor
+# Darf nie neuer sein als der Manager auf victor. Beim Manager-Update hier nachziehen.
+wazuh_agent_version: 4.14.12-1
+wazuh_agent_fim_ausnahmen: []
