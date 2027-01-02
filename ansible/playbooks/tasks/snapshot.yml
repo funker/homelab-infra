@@ -1,0 +1,29 @@
+---
+# Legt auf dem Node, auf dem der Gast gerade läuft, einen Snapshot an.
+- name: Gäste im Cluster abfragen
+  ansible.builtin.command: pvesh get /cluster/resources --type vm --output-format json
+  delegate_to: trick
+  register: snapshot_cluster
+  changed_when: false
+
+- name: Gast suchen
+  ansible.builtin.set_fact:
+    snapshot_gast: >-
+      {{ snapshot_cluster.stdout | from_json
+         | selectattr('vmid', 'equalto', hostvars[inventory_hostname].vmid | int) | first }}
+
+- name: Befehl wählen
+  ansible.builtin.set_fact:
+    snapshot_cmd: "{{ 'pct' if snapshot_gast.type == 'lxc' else 'qm' }}"
+
+- name: Vorhandene Snapshots
+  ansible.builtin.command: "{{ snapshot_cmd }} listsnapshot {{ snapshot_gast.vmid }}"
+  delegate_to: "{{ snapshot_gast.node }}"
+  register: snapshot_liste
+  changed_when: false
+
+- name: Snapshot anlegen
+  ansible.builtin.command: "{{ snapshot_cmd }} snapshot {{ snapshot_gast.vmid }} {{ update_snapshot }}"
+  delegate_to: "{{ snapshot_gast.node }}"
+  when: update_snapshot not in snapshot_liste.stdout
+  changed_when: true

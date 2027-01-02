@@ -34,6 +34,19 @@ make help
 Maschinen, auch solche, die Ansible nicht verwaltet. `make ping` und `make site`
 sprechen nur die Verwaltungsgruppen an.
 
+## Updates
+
+Kalender und Ablauf: [funker/docs, Updates](https://github.com/funker/docs/blob/main/anleitungen/updates.md).
+Wellen stehen im Inventar (`update_a`, `update_b`, `update_c`).
+
+| Playbook | Macht |
+|---|---|
+| `update.yml` | apt je Gast mit Snapshot, Neustart, Prüfung (`make update-plan`, `make update`) |
+| `update-nodes.yml` | Pakete auf Nodes, track, pbs1, ohne Neustart |
+| `update-aufraeumen.yml` | Update-Snapshots eines Tages löschen |
+| `docker-check.yml` | nicht laufende oder ungesunde Container (`make docker-check`) |
+| `docker-update.yml` | Container neu ziehen und prüfen |
+
 ## Zweiter Traefik (gundel)
 
 `ansible/playbooks/traefik-fallback.yml` (nicht Teil von `site.yml`) richtet auf

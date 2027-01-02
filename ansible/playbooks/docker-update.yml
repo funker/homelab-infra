@@ -1,0 +1,56 @@
+---
+# Container neu ziehen und prüfen. Den Tag vorher in der Stack-Datei ändern.
+#   vmdocker: ansible-playbook playbooks/docker-update.yml -l vmdocker -e dienst=homepage
+#   baptist:  ansible-playbook playbooks/docker-update.yml -l baptist
+#             (Quelle ist compose/baptist/compose.yaml in diesem Repo)
+- name: Container aktualisieren
+  hosts: vmdocker:baptist
+  become: true
+  gather_facts: false
+  vars:
+    projekt: "{{ '/opt/paperless' if inventory_hostname == 'baptist' else docker_host_compose_dir | default('/home/jan/docker') }}"
+  tasks:
+    - name: Ein Host, und authentik nie nebenbei
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - inventory_hostname == 'baptist' or (dienst | default('') | length > 0)
+          - "'authentik' not in dienst | default('')"
+        fail_msg: "Aufruf: -l baptist, oder -l vmdocker -e dienst=NAME. authentik nur nach eigenem Plan."
+
+    - name: Vorher prüfen
+      ansible.builtin.include_tasks: tasks/container.yml
+
+    - name: Stand vorher merken
+      ansible.builtin.set_fact:
+        vorher_kaputt: "{{ container_kaputt | map('split', '|') | map('first') | list }}"
+
+    - name: Compose-Datei aus dem Repo kopieren (baptist)
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../compose/baptist/compose.yaml"
+        dest: "{{ projekt }}/compose.yaml"
+        mode: preserve
+        backup: true
+      when: inventory_hostname == 'baptist'
+
+    - name: Neu ziehen und starten
+      community.docker.docker_compose_v2:
+        project_src: "{{ projekt }}"
+        services: "{{ [dienst] if dienst is defined else [] }}"
+        dependencies: "{{ dienst is not defined }}"
+        pull: always
+        state: present
+
+    - name: Kurz laufen lassen, damit Abstürze sichtbar werden
+      ansible.builtin.pause:
+        seconds: 30
+
+    - name: Nachher prüfen
+      ansible.builtin.include_tasks: tasks/container.yml
+
+    - name: Nichts darf neu kaputt sein
+      vars:
+        neu: "{{ container_kaputt | map('split', '|') | map('first') | difference(vorher_kaputt) }}"
+      ansible.builtin.assert:
+        that: neu | length == 0
+        fail_msg: "Neu kaputt: {{ neu }}. Alten Tag eintragen und erneut ausführen."

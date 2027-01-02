@@ -1,0 +1,55 @@
+---
+# Pakete auf trick, tick, track und pbs1 einspielen. OHNE Neustart: Neustarts
+# bleiben Handarbeit (funker/docs anleitungen/updates.md, Welle C).
+#   ansible-playbook playbooks/update-nodes.yml --check   (nur zeigen)
+#   ansible-playbook playbooks/update-nodes.yml
+- name: Cluster vorher prüfen
+  hosts: trick
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Cluster-Stand
+      ansible.builtin.command: pvecm status
+      register: pvecm
+      changed_when: false
+      check_mode: false
+
+    - name: Cluster muss eine Mehrheit haben
+      ansible.builtin.assert:
+        that: pvecm.stdout is search('Quorate:\s+Yes')
+        fail_msg: "Kein Quorum. Erst das beheben, dann aktualisieren."
+
+- name: Pakete einspielen
+  hosts: "{{ welle | default('update_c') }}"
+  serial: 1
+  any_errors_fatal: true
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Offene Pakete ansehen
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail; apt-get update -qq &&
+          apt-get -s dist-upgrade | awk '/^(Inst|Remv)/ {print $1, $2}'
+        executable: /bin/bash
+      register: offen
+      changed_when: false
+      check_mode: false
+
+    - name: Liste zeigen
+      ansible.builtin.debug:
+        msg: "{{ offen.stdout_lines | default([], true) }}"
+
+    # async: läuft auf dem Node weiter, auch wenn die Verbindung abreißt
+    - name: Pakete einspielen (dist-upgrade, nie nur upgrade)
+      ansible.builtin.apt:
+        upgrade: dist
+        lock_timeout: 300
+      async: 3600
+      poll: 15
+      when: not ansible_check_mode
+
+    - name: PatchMon den neuen Stand melden
+      ansible.builtin.command: patchmon-agent report
+      changed_when: false
+      failed_when: false

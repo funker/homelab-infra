@@ -1,0 +1,19 @@
+---
+- name: Lauschende TCP-Ports (ohne zufällige hohe Ports)
+  ansible.builtin.shell:
+    cmd: >-
+      set -o pipefail;
+      ss -ltnH | awk '{n=split($4,a,":"); if (a[n] < 32768) print a[n]}' | sort -un
+    executable: /bin/bash
+  register: stand_ss
+  changed_when: false
+
+- name: Fehlgeschlagene Dienste  # noqa: command-instead-of-module
+  ansible.builtin.command: systemctl list-units --state=failed --plain --no-legend
+  register: stand_failed
+  changed_when: false
+
+- name: Stand merken
+  ansible.builtin.set_fact:
+    stand_ports: "{{ stand_ss.stdout_lines }}"
+    stand_units: "{{ stand_failed.stdout_lines | map('split') | map('first') | list }}"

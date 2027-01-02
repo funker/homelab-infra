@@ -1,0 +1,19 @@
+---
+- name: Alle Ports von vorher lauschen wieder
+  ansible.builtin.shell:
+    cmd: >-
+      set -o pipefail;
+      ss -ltnH | awk '{n=split($4,a,":"); print a[n]}' | sort -un
+    executable: /bin/bash
+  register: warten_ss
+  until: update_ports_vorher | difference(warten_ss.stdout_lines) | length == 0
+  retries: 18
+  delay: 10
+  changed_when: false
+
+- name: Keine neuen fehlgeschlagenen Dienste
+  ansible.builtin.assert:
+    that: stand_units | difference(update_units_vorher) | length == 0
+    fail_msg: >-
+      Neu fehlgeschlagen: {{ stand_units | difference(update_units_vorher) }}.
+      Zurück: Snapshot {{ update_snapshot }} (funker/docs anleitungen/updates.md).
