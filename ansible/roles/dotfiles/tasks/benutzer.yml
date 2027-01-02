@@ -5,6 +5,46 @@
   vars:
     dotfiles_home: "{{ '/root' if dotfiles_konto == 'root' else '/home/' ~ dotfiles_konto }}"
   block:
+    # Früher von Hand verlinkt: ganze Ordner (~/.config, ~/.local) oder Dateien,
+    # die es im Repo nicht mehr gibt (~/.profile). Daraus werden vor dem
+    # Aktualisieren echte Dateien, sonst gehen Daten oder die Anmeldung verloren.
+    - name: Alte Links in echte Ordner und Dateien umwandeln
+      ansible.builtin.shell:
+        cmd: |
+          set -eu
+          for ziel in .config .local .profile; do
+            [ -L "$ziel" ] && [ -e "$ziel" ] || continue
+            case "$(readlink -f "$ziel")" in "$(readlink -f dotfiles)"/*) ;; *) continue ;; esac
+            quelle="$(readlink -f "$ziel")"
+            rm "$ziel"
+            if [ -d "$quelle" ]; then
+              # verschieben statt kopieren: im Klon bliebe sonst alles liegen und
+              # stow würde es erneut verlinken wollen
+              mv "$quelle" "$ziel"
+              git -C dotfiles checkout -q HEAD -- "$ziel"
+              git -C dotfiles ls-files "$ziel" | while IFS= read -r f; do rm -f "$ziel/${f#"$ziel"/}"; done
+            else
+              cp -a "$quelle" "$ziel"
+            fi
+            echo "umgewandelt $ziel"
+          done
+        executable: /bin/bash
+        chdir: "{{ dotfiles_home }}"
+      register: dotfiles_umgewandelt
+      changed_when: "'umgewandelt' in dotfiles_umgewandelt.stdout"
+
+    # Nie gepushte Commits bleiben über diesen Zweig auffindbar
+    - name: Alten Stand des Klons merken
+      ansible.builtin.shell:
+        cmd: |
+          [ -d dotfiles/.git ] || exit 0
+          cd dotfiles
+          [ -n "$(git log --oneline --branches --not --remotes)" ] || exit 0
+          git show-ref --quiet refs/heads/vor-update || { git branch vor-update HEAD && echo gemerkt; }
+        chdir: "{{ dotfiles_home }}"
+      register: dotfiles_gemerkt
+      changed_when: "'gemerkt' in dotfiles_gemerkt.stdout"
+
     - name: Dotfiles-Repo holen oder aktualisieren  # noqa: latest[git]
       ansible.builtin.git:
         repo: "{{ dotfiles_repo }}"
@@ -36,3 +76,33 @@
         chdir: "{{ dotfiles_home }}"
       register: dotfiles_stow
       changed_when: "'LINK' in dotfiles_stow.stderr"
+
+    # Manche LXCs haben eine .bash_profile, die .bashrc nicht lädt
+    - name: Prüfen, ob es eine .bash_profile gibt
+      ansible.builtin.stat:
+        path: "{{ dotfiles_home }}/.bash_profile"
+      register: dotfiles_profile
+
+    - name: .bash_profile lädt .bashrc
+      when: dotfiles_profile.stat.exists
+      ansible.builtin.shell:
+        cmd: |
+          grep -q 'bashrc' .bash_profile && exit 0
+          printf '\n[ -f ~/.bashrc ] && . ~/.bashrc\n' >> .bash_profile
+          echo ergaenzt
+        chdir: "{{ dotfiles_home }}"
+      register: dotfiles_profile_neu
+      changed_when: "'ergaenzt' in dotfiles_profile_neu.stdout"
+
+    - name: Prüfen, ob Rust installiert ist
+      ansible.builtin.stat:
+        path: "{{ dotfiles_home }}/.cargo/env"
+      register: dotfiles_cargo
+
+    - name: Rust-Pfad in .bashrc.local behalten
+      when: dotfiles_cargo.stat.exists
+      ansible.builtin.lineinfile:
+        path: "{{ dotfiles_home }}/.bashrc.local"
+        line: '. "$HOME/.cargo/env"'
+        create: true
+        mode: "0644"
