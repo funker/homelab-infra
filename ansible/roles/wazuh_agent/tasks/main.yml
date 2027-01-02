@@ -39,6 +39,18 @@
     name: wazuh-agent
     selection: hold
 
+# Der Manager verlangt es bei der Anmeldung neuer Agents (Port 1515).
+- name: Anmelde-Kennwort hinterlegen
+  ansible.builtin.copy:
+    dest: /var/ossec/etc/authd.pass
+    content: "{{ wazuh_agent_enrollment_kennwort }}\n"
+    owner: root
+    group: wazuh
+    mode: "0640"
+  no_log: true
+  # Vor der ersten Installation gibt es die Gruppe noch nicht.
+  when: not ansible_check_mode
+
 # Nur beobachten: der Manager darf auf den Hosts nichts ausführen.
 - name: Active Response aus
   ansible.builtin.replace:

@@ -3,4 +3,4 @@
 # ~/.config/sops/age/keys.txt und als Sicherung in LastPass.
 creation_rules:
   - path_regex: (secrets/.*\.sops\.env|.*\.sops\.ya?ml)$
-    age: AGE_PUBLIC_KEY
+    age: age1gn3zam07a36vnc7xz536j6qjnmw6grct2xrh9znkdtxjftqy253qez2pxk
