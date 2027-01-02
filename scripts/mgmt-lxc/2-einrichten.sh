@@ -164,11 +164,11 @@ Host am-nas-4
 # Userspace-Modus mit SOCKS5 auf 127.0.0.1:1080. Namen gehen darin nicht, daher IPs.
 Host ha-nas-1
   HostName 100.88.39.136
-  User jan
+  User jamundse
   ProxyCommand nc -x 127.0.0.1:1080 -X 5 %h %p
 Host am-nas-3
   HostName 100.88.176.248
-  User jan
+  User jamundse
   ProxyCommand nc -x 127.0.0.1:1080 -X 5 %h %p
 CFG
   chmod 600 ~/.ssh/config
