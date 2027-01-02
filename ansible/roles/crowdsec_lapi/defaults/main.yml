@@ -1,0 +1,3 @@
+---
+# Agenten und Bouncer, die an die LAPI dürfen
+crowdsec_lapi_erlaubt: [gundel, dussel]

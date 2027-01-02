@@ -1,0 +1,26 @@
+#!/bin/sh
+# Verwaltet von Ansible (homelab-infra, Rolle crowdsec_agent).
+# Hält die öffentliche IPv4 des Heimanschlusses in der Whitelist. Die IP steht
+# nie im Repo und nie in der Ausgabe.
+set -eu
+datei=/etc/crowdsec/parsers/s02-enrich/home-whitelist.yaml
+ip=$(curl -s4 --max-time 10 https://1.1.1.1/cdn-cgi/trace | sed -n 's/^ip=//p')
+# nur eine gültige öffentliche IPv4 übernehmen, sonst nichts ändern
+if ! python3 -c 'import ipaddress,sys; sys.exit(0 if ipaddress.IPv4Address(sys.argv[1]).is_global else 1)' "$ip" 2>/dev/null; then
+    echo "keine gültige öffentliche IPv4 ermittelt, nichts geändert"
+    exit 0
+fi
+if grep -qF "\"$ip\"" "$datei" 2>/dev/null; then
+    exit 0
+fi
+cat >"$datei.neu" <<WL
+name: local/home-whitelist
+description: "Heimanschluss nie sperren (gepflegt von crowdsec-home-whitelist)"
+whitelist:
+  reason: "Heim-IP Jan"
+  ip:
+    - "$ip"
+WL
+mv "$datei.neu" "$datei"
+systemctl try-reload-or-restart crowdsec
+echo "Whitelist aktualisiert"

@@ -1,0 +1,26 @@
+---
+# Nur der Agent (Log-Auswertung). Er meldet an die LAPI auf vmdocker, die
+# entscheidet; dieselbe Version und dieselben Collections wie dort.
+crowdsec_agent_version: "1.8.3"
+crowdsec_agent_lapi: "http://10.1.1.102:8087"
+crowdsec_agent_quelle: vmdocker
+crowdsec_agent_collections:
+  - crowdsecurity/linux
+  - crowdsecurity/traefik
+  - crowdsecurity/http-cve
+  - crowdsecurity/whitelist-good-actors
+# Was der Agent liest (Dateiname in acquis.d: Inhalt). Standard: Traefik auf gundel.
+crowdsec_agent_acquis:
+  traefik.yaml:
+    filenames:
+      - /var/log/traefik/access.log
+    labels:
+      type: traefik
+# Eigene Netze, die nie gesperrt werden. Das LAN (RFC 1918) deckt
+# crowdsecurity/whitelists ab, die Heim-IP das Skript home-whitelist.
+crowdsec_agent_eigene_netze:
+  - 100.64.0.0/10  # NetBird
+  - fd00::/8  # lokale IPv6-Adressen
+  - fe80::/10
+crowdsec_agent_eigene_adressen:
+  - "{{ hostvars['oracleolaf'].ansible_host }}"

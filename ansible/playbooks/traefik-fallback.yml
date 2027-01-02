@@ -8,3 +8,4 @@
   become: true
   roles:
     - traefik_fallback
+    - crowdsec_agent

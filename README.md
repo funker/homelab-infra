@@ -56,7 +56,11 @@ vmdocker. Nach Änderungen an diesen Router-Dateien erneut ausführen.
 
 Der CrowdSec-Bouncer auf gundel fragt die LAPI auf vmdocker (10.1.1.102:8087).
 Die Firewall-Regel davor setzt `ansible/playbooks/crowdsec-lapi.yml`: nur
-gundel kommt durch.
+gundel und dussel kommen durch.
+
+CrowdSec-Agenten (Rolle `crowdsec_agent`) melden an diese LAPI: auf gundel für
+das Traefik-Accesslog (Teil von `traefik-fallback.yml`), auf dussel für die
+SSH-Logs aus VictoriaLogs (`ansible/playbooks/crowdsec-ssh.yml`).
 
 `ansible/playbooks/traefik-vip.yml` richtet mit keepalived die gemeinsame
 Adresse 10.1.1.200 ein: normal auf vmdocker, bei Ausfall von Traefik dort auf

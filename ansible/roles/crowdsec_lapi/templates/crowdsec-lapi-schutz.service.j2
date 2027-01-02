@@ -1,15 +1,22 @@
 # Verwaltet von Ansible (homelab-infra, Rolle crowdsec_lapi)
-{% set regel = 'DOCKER-USER -p tcp -m conntrack --ctdir ORIGINAL --ctorigdst ' ~ ansible_host ~ ' --ctorigdstport 8087 ! -s ' ~ hostvars['gundel'].ansible_host ~ ' -j DROP' %}
+{% set regel = 'DOCKER-USER -p tcp -m conntrack --ctdir ORIGINAL --ctorigdst ' ~ ansible_host ~ ' --ctorigdstport 8087' %}
 [Unit]
-Description=CrowdSec-LAPI nur fuer gundel
+Description=CrowdSec-LAPI nur fuer {{ crowdsec_lapi_erlaubt | join(' und ') }}
 After=docker.service
 PartOf=docker.service
 
 [Service]
 Type=oneshot
 RemainAfterExit=true
-ExecStart=/bin/sh -c '/usr/sbin/iptables -C {{ regel }} 2>/dev/null || /usr/sbin/iptables -I {{ regel }}'
-ExecStop=-/bin/sh -c '/usr/sbin/iptables -D {{ regel }}'
+# -I setzt nach oben: erst das Verbot, danach davor die Ausnahmen
+ExecStart=/usr/sbin/iptables -I {{ regel }} -j DROP
+{% for h in crowdsec_lapi_erlaubt %}
+ExecStart=/usr/sbin/iptables -I {{ regel }} -s {{ hostvars[h].ansible_host }} -j RETURN
+{% endfor %}
+ExecStop=-/usr/sbin/iptables -D {{ regel }} -j DROP
+{% for h in crowdsec_lapi_erlaubt %}
+ExecStop=-/usr/sbin/iptables -D {{ regel }} -s {{ hostvars[h].ansible_host }} -j RETURN
+{% endfor %}
 
 [Install]
 WantedBy=docker.service
