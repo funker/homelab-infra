@@ -10,7 +10,7 @@ description: Neuen LXC-Container im Proxmox-Cluster planen, anlegen und dokument
 4. **Plan zeigen und auf Jans Ja warten:** Name, ID, Adresse, Node, Kerne, RAM, Platte, Skriptquelle.
 5. **Anlegen.** Mit community-scripts wie in `scripts/mgmt-lxc/1-anlegen.sh` (`mode=generated` und `var_*`). Unprivilegiert, Autostart an.
 6. **Eintragen:** Import-Block in `tofu/proxmox/imports.tf`, Host in `ansible/inventory/hosts.yml`, `Host`-Eintrag in `~/.ssh/config`.
-7. **Dotfiles einrichten.** Jans Shell-Umgebung gehört auf jede VM und jeden LXC: Rolle `dotfiles`, läuft mit `site.yml` für alle Hosts der Gruppe `linux`.
+7. **Dotfiles einrichten.** Jans Shell-Umgebung gehört auf jede VM und jeden LXC: `ansible-playbook playbooks/dotfiles.yml -l <name>` (Rolle `dotfiles`, für root und, wo vorhanden, jan). Der Host muss im Inventar in `linux` oder `log_versand` stehen.
 8. **Apt-cache eintragen.** Von primus: `scripts/apt-proxy/rollout.sh apply` (mehrfach ausführbar).
 9. **DNS** in Technitium auf `thomas`: A- und PTR-Eintrag, Regeln in `systeme/netz.md`, „DNS-Einträge“.
 10. **PatchMon:** von primus `scripts/patchmon/aufnehmen.sh <ssh-alias>`, siehe `systeme/patchmon.md`.

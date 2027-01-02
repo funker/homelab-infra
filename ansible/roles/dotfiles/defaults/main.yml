@@ -2,6 +2,7 @@
 # Jans Shell-Umgebung, gilt für jede VM und jeden LXC (Gruppe linux)
 dotfiles_user: jan
 dotfiles_repo: https://github.com/funker/dotfiles.git
+dotfiles_version: main
 dotfiles_tools: [ca-certificates, curl, git, stow]
 dotfiles_starship: true
 dotfiles_fastfetch: true

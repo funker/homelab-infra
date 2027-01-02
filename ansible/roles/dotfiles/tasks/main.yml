@@ -29,34 +29,21 @@
     executable: /bin/bash
     creates: /usr/local/bin/starship
 
+- name: Benutzer prüfen
+  ansible.builtin.getent:
+    database: passwd
+
+# Angelegt wird jan nur auf den Hosts der Gruppe linux. Wo man sich als root
+# anmeldet (LXCs, Nodes), bekommt root die Dotfiles.
 - name: Benutzer sicherstellen
+  when: "'linux' in group_names"
   ansible.builtin.user:
     name: "{{ dotfiles_user }}"
     shell: /bin/bash
 
-- name: Dotfiles einrichten
-  become: true
-  become_user: "{{ dotfiles_user }}"
-  block:
-    - name: Dotfiles-Repo klonen  # noqa: latest[git]
-      ansible.builtin.git:
-        repo: "{{ dotfiles_repo }}"
-        dest: "/home/{{ dotfiles_user }}/dotfiles"
-        update: false
-
-    - name: Vorgabe-Dateien des Systems beiseitelegen
-      ansible.builtin.shell:
-        cmd: if [ -f "{{ item }}" ] && [ ! -L "{{ item }}" ]; then mv "{{ item }}" "{{ item }}.vor-dotfiles"; echo verschoben; fi
-        chdir: "/home/{{ dotfiles_user }}"
-      loop: "{{ dotfiles_replace }}"
-      register: dotfiles_moved
-      changed_when: "'verschoben' in dotfiles_moved.stdout"
-
-    # --no-folding: sonst wird ~/.local selbst ein Link ins Repo, und
-    # pipx oder Claude Code schreiben ihre Programme dort hinein.
-    - name: Dotfiles verlinken (stow)
-      ansible.builtin.command:
-        cmd: stow --verbose=1 --no-folding --ignore=cloud-init.json --ignore=terminal.json --target=. --dir=dotfiles .
-        chdir: "/home/{{ dotfiles_user }}"
-      register: dotfiles_stow
-      changed_when: "'LINK' in dotfiles_stow.stderr"
+- name: Dotfiles je Benutzer einrichten
+  ansible.builtin.include_tasks: benutzer.yml
+  loop: >-
+    {{ ['root'] + ([dotfiles_user] if ('linux' in group_names or dotfiles_user in ansible_facts['getent_passwd']) else []) }}
+  loop_control:
+    loop_var: dotfiles_konto
