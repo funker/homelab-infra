@@ -170,6 +170,10 @@ Host am-nas-3
   HostName 100.88.176.248
   User jamundse
   ProxyCommand nc -x 127.0.0.1:1080 -X 5 %h %p
+Host am-nas-2
+  HostName 100.88.150.244
+  User jamundse
+  ProxyCommand nc -x 127.0.0.1:1080 -X 5 %h %p
 CFG
   chmod 600 ~/.ssh/config
 fi
