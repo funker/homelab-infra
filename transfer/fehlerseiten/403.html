@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title data-en="Residents only. (Error 403)">Nur für Hausbewohner. (Fehler 403)</title>
+<style>
+:root{color-scheme:light dark;--bg:#e9e8e3;--fg:#555;--muted:#8a8a8a;--line:#333;--shadow:#d6d0c5;--green:#3f7a1f}
+@media (prefers-color-scheme:dark){:root{color-scheme:light dark;--bg:#1b1c1e;--fg:#eee;--muted:#999;--line:#c9c9c9;--shadow:#2c2d30;--green:#8fd06a}}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:38rem;padding:1.5rem}svg{width:100%;height:auto}
+h1{font-size:3.2rem;margin:.8rem 0 .3rem}p{font-size:1.15rem;line-height:1.5;margin:.4rem 0}
+a{display:inline-block;margin-top:1rem;padding:.6rem 1.8rem;border:2px solid var(--green);border-radius:6px;color:var(--green);text-decoration:none;font-weight:600}
+small{display:block;margin-top:1.2rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 600 320" role="img" aria-hidden="true"><path d="M250 130L385 40L520 130" fill="#e9836a" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="275" y="122" width="220" height="178" rx="6" fill="#f7e3bf" stroke="var(--line)" stroke-width="7"/><rect x="345" y="175" width="80" height="125" rx="8" fill="#a87048" stroke="var(--line)" stroke-width="7"/><circle cx="408" cy="240" r="6" fill="#ffc233" stroke="var(--line)" stroke-width="3"/><rect x="448" y="150" width="32" height="32" rx="4" fill="#bfeef5" stroke="var(--line)" stroke-width="5"/><ellipse cx="155" cy="299" rx="105" ry="11" fill="var(--shadow)"/><path d="M128 265v28h-18" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M182 265v28h18" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="80" y="85" width="150" height="182" rx="22" fill="#e7e7e7" stroke="var(--line)" stroke-width="7"/><path d="M84 213h142" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="240" r="6" fill="#57c26b" stroke="#333" stroke-width="3"/><circle cx="130" cy="240" r="6" fill="#ffc233" stroke="#333" stroke-width="3"/><circle cx="152" cy="240" r="6" fill="#e5534b" stroke="#333" stroke-width="3"/><path d="M178 232h32M178 248h32" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="122" cy="147" r="9" fill="#333"/><circle cx="188" cy="147" r="9" fill="#333"/><path d="M135 173q20 20 40 0" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M230 180q35-2 50-30" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="292" cy="128" r="17" fill="#ffc233" stroke="var(--line)" stroke-width="7"/><path d="M304 141l30 30m-11-11l-9 9m20 2l-9 9" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 180q-30 10-36 45" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M262 300h270" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1 data-en="Residents only.">Nur für Hausbewohner.</h1>
+<p data-en="This page is not meant for visitors.">Diese Seite ist nicht für Besucher gedacht.</p>
+
+
+<small data-en="Error 403">Fehler 403</small>
+</main>
+<script>
+if (!/^de\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'de')) {
+  document.documentElement.lang = 'en';
+  document.querySelectorAll('[data-en]').forEach(function (e) {
+    e[e.tagName === 'svg' ? 'ariaLabel' : 'textContent'] = e.getAttribute('data-en');
+  });
+}
+</script>
+</body>
+</html>

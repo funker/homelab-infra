@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title data-en="Yawn … (Error 504)">Gähn … (Fehler 504)</title>
+<style>
+:root{color-scheme:light dark;--bg:#e9e8e3;--fg:#555;--muted:#8a8a8a;--line:#333;--shadow:#d6d0c5;--green:#3f7a1f}
+@media (prefers-color-scheme:dark){:root{color-scheme:light dark;--bg:#1b1c1e;--fg:#eee;--muted:#999;--line:#c9c9c9;--shadow:#2c2d30;--green:#8fd06a}}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:38rem;padding:1.5rem}svg{width:100%;height:auto}
+h1{font-size:3.2rem;margin:.8rem 0 .3rem}p{font-size:1.15rem;line-height:1.5;margin:.4rem 0}
+a{display:inline-block;margin-top:1rem;padding:.6rem 1.8rem;border:2px solid var(--green);border-radius:6px;color:var(--green);text-decoration:none;font-weight:600}
+small{display:block;margin-top:1.2rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 600 320" role="img" aria-hidden="true"><ellipse cx="225" cy="299" rx="105" ry="11" fill="var(--shadow)"/><path d="M198 265v28h-18" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M252 265v28h18" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="150" y="85" width="150" height="182" rx="22" fill="#e7e7e7" stroke="var(--line)" stroke-width="7"/><path d="M154 213h142" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="178" cy="240" r="6" fill="#57c26b" stroke="#333" stroke-width="3"/><circle cx="200" cy="240" r="6" fill="#ffc233" stroke="#333" stroke-width="3"/><circle cx="222" cy="240" r="6" fill="#e5534b" stroke="#333" stroke-width="3"/><path d="M248 232h32M248 248h32" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M179 143h26" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="192" cy="152" r="6" fill="#333"/><path d="M245 143h26" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="258" cy="152" r="6" fill="#333"/><path d="M217 177q-2 24 12 22t8-22" fill="#f6bfd2" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M203 177h44" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 190q-30 10-30 45" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M300 190q40 30 95 10" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M385 110h100M385 300h100" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M400 112c0 55 30 70 30 93s-30 38-30 93h70c0-55-30-70-30-93s30-38 30-93z" fill="#dff6fa" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M415 150h40l-20 40zM412 296q23-50 46 0z" fill="#ffc233" stroke="var(--line)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 30l100 50M60 30l60 95M60 30l115 12M95 47q8 14-2 27M125 62q10 20-7 40M155 40q2 20-8 36" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M135 68v45" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="135" cy="120" r="9" fill="var(--muted)" stroke="var(--muted)" stroke-width="3"/></svg>
+<h1 data-en="Yawn …">Gähn …</h1>
+<p data-en="We waited and waited, but no answer came.">Wir haben gewartet und gewartet, aber es kam keine Antwort.</p>
+<p data-en="Please try again in a few minutes.">Bitte versuche es in ein paar Minuten noch einmal.</p>
+<a href="" data-en="Try again">Noch einmal versuchen</a>
+<small data-en="Error 504">Fehler 504</small>
+</main>
+<script>
+if (!/^de\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'de')) {
+  document.documentElement.lang = 'en';
+  document.querySelectorAll('[data-en]').forEach(function (e) {
+    e[e.tagName === 'svg' ? 'ariaLabel' : 'textContent'] = e.getAttribute('data-en');
+  });
+}
+</script>
+</body>
+</html>

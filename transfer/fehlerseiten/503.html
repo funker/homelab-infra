@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title data-en="Shh. (Error 503)">Psst. (Fehler 503)</title>
+<style>
+:root{color-scheme:light dark;--bg:#e9e8e3;--fg:#555;--muted:#8a8a8a;--line:#333;--shadow:#d6d0c5;--green:#3f7a1f}
+@media (prefers-color-scheme:dark){:root{color-scheme:light dark;--bg:#1b1c1e;--fg:#eee;--muted:#999;--line:#c9c9c9;--shadow:#2c2d30;--green:#8fd06a}}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:38rem;padding:1.5rem}svg{width:100%;height:auto}
+h1{font-size:3.2rem;margin:.8rem 0 .3rem}p{font-size:1.15rem;line-height:1.5;margin:.4rem 0}
+a{display:inline-block;margin-top:1rem;padding:.6rem 1.8rem;border:2px solid var(--green);border-radius:6px;color:var(--green);text-decoration:none;font-weight:600}
+small{display:block;margin-top:1.2rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 600 320" role="img" aria-hidden="true"><ellipse cx="290" cy="304" rx="105" ry="11" fill="var(--shadow)"/><path d="M263 270v28h-18" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M317 270v28h18" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><rect x="215" y="90" width="150" height="182" rx="22" fill="#e7e7e7" stroke="var(--line)" stroke-width="7"/><path d="M219 218h142" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="243" cy="245" r="6" fill="#57c26b" stroke="#333" stroke-width="3"/><circle cx="265" cy="245" r="6" fill="#ffc233" stroke="#333" stroke-width="3"/><circle cx="287" cy="245" r="6" fill="#e5534b" stroke="#333" stroke-width="3"/><path d="M313 237h32M313 253h32" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M244 150q13 12 26 0" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M310 150q13 12 26 0" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="290" cy="185" rx="9" ry="12" fill="#333"/><path d="M222 100Q262 20 352 55q40 20 48 80q-22-40-62-35l20-8" fill="#5b8def" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M220 103q75-22 140 0" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><circle cx="400" cy="146" r="17" fill="#fff" stroke="var(--line)" stroke-width="7"/><path d="M215 200q-25 20-5 40" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M365 200q25 20 5 40" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="430" y="110" font-size="34" font-weight="800" fill="#36c5dd" text-anchor="middle" transform="rotate(10 430 110)">Z</text><text x="470" y="85" font-size="48" font-weight="800" fill="#36c5dd" text-anchor="middle" transform="rotate(10 470 85)">Z</text><text x="522" y="58" font-size="62" font-weight="800" fill="#36c5dd" text-anchor="middle" transform="rotate(10 522 58)">Z</text></svg>
+<h1 data-en="Shh.">Psst.</h1>
+<p data-en="The service is taking a nap.">Der Dienst macht gerade ein Nickerchen.</p>
+<p data-en="It may be restarting or switched off. Please try again shortly.">Er startet vielleicht neu oder ist ausgeschaltet. Bitte versuche es gleich noch einmal.</p>
+<a href="" data-en="Try again">Noch einmal versuchen</a>
+<small data-en="Error 503">Fehler 503</small>
+</main>
+<script>
+if (!/^de\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || 'de')) {
+  document.documentElement.lang = 'en';
+  document.querySelectorAll('[data-en]').forEach(function (e) {
+    e[e.tagName === 'svg' ? 'ariaLabel' : 'textContent'] = e.getAttribute('data-en');
+  });
+}
+</script>
+</body>
+</html>
