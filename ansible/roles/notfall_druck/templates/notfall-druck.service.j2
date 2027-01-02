@@ -1,0 +1,15 @@
+# Verwaltet von Ansible (homelab-infra, Rolle notfall_druck)
+[Unit]
+Description=Notfall-Handbuch ausdrucken, wenn es sich geändert hat
+Wants=network-online.target
+After=network-online.target
+OnFailure=notfall-druck-fehler.service
+
+[Service]
+Type=oneshot
+User={{ notfall_druck_user }}
+StateDirectory=notfall-druck
+Environment=CUPS_SERVER={{ notfall_druck_cups_server }} QUEUE={{ notfall_druck_queue }}
+EnvironmentFile={{ notfall_druck_telegram_env }}
+ExecStart=/usr/local/bin/notfall-drucken
+TimeoutStartSec=20min

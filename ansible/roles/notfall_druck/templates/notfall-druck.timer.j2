@@ -1,0 +1,10 @@
+# Verwaltet von Ansible (homelab-infra, Rolle notfall_druck)
+[Unit]
+Description=Notfall-Handbuch monatlich ausdrucken
+
+[Timer]
+OnCalendar={{ notfall_druck_zeit }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,17 @@
+---
+# Monatlicher Ausdruck des Notfall-Handbuchs (funker/docs, notfall/) von primus
+# auf den Brother, nur wenn sich der Inhalt seit dem letzten Ausdruck geändert hat.
+
+# Pausiert, bis die großen Umbauten fertig sind (Jan, 02.01.2027). Zum
+# Einschalten auf true setzen und playbooks/notfall-druck.yml laufen lassen.
+notfall_druck_aktiv: false
+
+notfall_druck_user: jan
+notfall_druck_zeit: "*-*-01 10:00 Europe/Berlin"
+# CUPS auf track; die Warteschlange legt die Rolle beim Einschalten an
+notfall_druck_cups_host: track
+notfall_druck_cups_server: 10.1.1.9:631
+notfall_druck_queue: brother-laser
+notfall_druck_drucker_uri: ipp://10.1.1.160/ipp/print
+# Datei mit TELEGRAM_TOKEN und TELEGRAM_CHAT_ID (nicht Teil des Repos)
+notfall_druck_telegram_env: "/home/{{ notfall_druck_user }}/.config/homelab-abgleich.env"

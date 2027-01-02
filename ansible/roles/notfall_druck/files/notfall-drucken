@@ -1,0 +1,57 @@
+#!/bin/bash
+# Druckt das Notfall-Handbuch, wenn sich sein Inhalt seit dem letzten Ausdruck
+# geändert hat. Nochmal drucken: die Datei $MERKER löschen und neu starten.
+set -euo pipefail
+export LC_ALL=C.UTF-8
+: "${CUPS_SERVER:?}" "${QUEUE:?}"
+KLON="${KLON:-$HOME/notfall-druck}"
+MERKER="${MERKER:-${STATE_DIRECTORY:-$HOME/.local/state/notfall-druck}/gedruckt}"
+
+melden() {
+  [ -n "${TELEGRAM_TOKEN:-}" ] && [ -n "${TELEGRAM_CHAT_ID:-}" ] || return 0
+  # URL über stdin, damit der Token nicht in der Prozessliste steht
+  printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TELEGRAM_TOKEN" |
+    curl -fsS -o /dev/null --max-time 30 -K - \
+      --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$1"
+}
+
+if [ "${1:-}" = "--fehler" ]; then
+  melden "Ausdruck des Notfall-Handbuchs ist gescheitert. Nachsehen auf primus: journalctl -u notfall-druck"
+  exit 0
+fi
+
+# Eigener Klon, damit Arbeit in ~/docs den Lauf nicht stört.
+[ -d "$KLON" ] || git clone -q https://github.com/funker/docs.git "$KLON"
+git -C "$KLON" pull -q --rebase
+
+feld() { python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])' "$KLON/notfall/version.json" "$1"; }
+summe=$(feld pruefsumme)
+version=$(feld version)
+if [ "$summe" = "$(cat "$MERKER" 2>/dev/null || true)" ]; then
+  echo "Version $version ist schon gedruckt."
+  exit 0
+fi
+
+# Kein veraltetes PDF drucken
+python3 "$KLON/scripts/notfall-pdf.py" --pruefen
+
+antwort=$(lp -h "$CUPS_SERVER" -d "$QUEUE" -o media=A4 -o sides=two-sided-long-edge "$KLON/notfall/notfall-handbuch.pdf")
+job=$(sed -n 's/^request id is \([^ ]*\).*/\1/p' <<<"$antwort")
+[ -n "$job" ] || { echo "Keine Auftragsnummer: $antwort" >&2; exit 1; }
+
+# Warten, bis der Auftrag die Warteschlange verlassen hat
+ende=$((SECONDS + ${WARTEN:-900}))
+while true; do
+  offen=$(lpstat -h "$CUPS_SERVER" -W not-completed -o "$QUEUE")
+  grep -q "^$job " <<<"$offen" || break
+  if [ "$SECONDS" -ge "$ende" ]; then
+    cancel -h "$CUPS_SERVER" "$job"
+    echo "Auftrag $job hängt, abgebrochen." >&2
+    exit 1
+  fi
+  sleep "${PAUSE:-10}"
+done
+
+mkdir -p "$(dirname "$MERKER")"
+echo "$summe" >"$MERKER"
+melden "Notfall-Handbuch Version $version ist an den Drucker gegangen. Bitte abholen, abheften und den alten Ausdruck entsorgen."
