@@ -16,6 +16,8 @@ repos:
         name: SOPS-Dateien sind verschlüsselt
         language: system
         files: (\.sops\.ya?ml|\.sops\.env)$
+        # .sops.yaml selbst ist die Regeldatei, nicht verschlüsselt
+        exclude: ^\.sops\.yaml$
         entry: >-
           sh -c 'for f in "$@"; do grep -q "sops_version\|sops:" "$f" || { echo "UNVERSCHLÜSSELT: $f"; exit 1; }; done' --
       - id: tofu-fmt
