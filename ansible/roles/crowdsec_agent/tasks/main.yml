@@ -95,8 +95,8 @@
   notify: Restart crowdsec
   when: not ansible_check_mode
 
-# "cscli setup" legt bei der Installation eigene Quellen an. Die SSH-Logs aller
-# Maschinen liest nur der Agent auf dussel, sonst zählten sie doppelt.
+# "cscli setup" legt bei der Installation eigene Quellen an. Gelesen wird nur,
+# was in crowdsec_agent_acquis steht.
 - name: Automatisch angelegte Quellen suchen
   ansible.builtin.find:
     paths: /etc/crowdsec/acquis.d
