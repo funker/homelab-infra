@@ -160,12 +160,41 @@ Host am-nas-1
 Host am-nas-4
   HostName 10.1.1.242
   User jan
+# Fremde NAS: nur über NetBird. primus hat kein /dev/net/tun, NetBird läuft im
+# Userspace-Modus mit SOCKS5 auf 127.0.0.1:1080. Namen gehen darin nicht, daher IPs.
+Host ha-nas-1
+  HostName 100.88.39.136
+  User jan
+  ProxyCommand nc -x 127.0.0.1:1080 -X 5 %h %p
+Host am-nas-3
+  HostName 100.88.176.248
+  User jan
+  ProxyCommand nc -x 127.0.0.1:1080 -X 5 %h %p
 CFG
   chmod 600 ~/.ssh/config
 fi
 docker context inspect vmdocker >/dev/null 2>&1 ||
   docker context create vmdocker --docker "host=ssh://vmdocker" >/dev/null
 USERPART
+
+echo "== NetBird (nur ausgehend, für SSH auf die fremden NAS)"
+# Ohne /dev/net/tun (unprivilegierter LXC): Userspace-Netz mit SOCKS5 auf localhost.
+install -d /etc/systemd/system/netbird.service.d
+cat >/etc/systemd/system/netbird.service.d/netstack.conf <<'CFG'
+[Service]
+Environment=NB_USE_NETSTACK_MODE=true
+Environment=NB_SOCKS5_LISTENER_ADDRESS=127.0.0.1
+Environment=NB_SOCKS5_LISTENER_PORT=1080
+CFG
+curl -fsSL https://pkgs.netbird.io/debian/public.key |
+  gpg --dearmor --yes -o /usr/share/keyrings/netbird-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/netbird-archive-keyring.gpg] https://pkgs.netbird.io/debian stable main" \
+  >/etc/apt/sources.list.d/netbird.list
+apt-get update -qq
+apt-get install -y -qq netbird
+# Anmelden einmalig von Hand, Setup-Key mit Gruppe "Steuerrechner":
+#   sudo netbird up --setup-key-file <datei> --disable-dns --disable-client-routes \
+#     --disable-server-routes --block-inbound
 
 echo "== Dotfiles (wie Ansible-Rolle dotfiles)"
 apt-get install -y -qq stow
