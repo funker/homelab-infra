@@ -1,0 +1,135 @@
+---
+# Betriebssystem-Updates für LXCs und VMs, ein Gast nach dem anderen:
+# Snapshot, apt dist-upgrade, Neustart falls verlangt, Prüfung, Meldung an
+# PatchMon. Beim ersten Fehler bricht der ganze Lauf ab.
+#
+#   ansible-playbook playbooks/update.yml -e welle=update_a --check   (nur zeigen)
+#   ansible-playbook playbooks/update.yml -e welle=update_a
+#   ansible-playbook playbooks/update.yml -e welle=franz              (ein Gast)
+#
+# Nicht hier: Programme aus community-scripts (update im Gast), pihole -up,
+# Docker-Container (docker-update.yml), Home Assistant, Proxmox-Nodes.
+- name: Wartungsfenster
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: An Uptime Kuma denken
+      ansible.builtin.pause:
+        prompt: >-
+          Wartungsfenster in Uptime Kuma angelegt (für alles Überwachte in
+          {{ welle | default('?') }})? Enter = weiter, Strg+C dann A = Abbruch
+      when: not ansible_check_mode
+
+- name: Gäste aktualisieren
+  hosts: "{{ welle | default('nichts') }}"  # -e welle=update_a, update_b oder Hostname
+  serial: 1
+  any_errors_fatal: true
+  become: true
+  gather_facts: false
+  vars:
+    update_datum: "{{ lookup('pipe', 'date +%Y%m%d') }}"
+    update_snapshot: "pre_update_{{ update_datum }}"
+    update_ist_steuerrechner: "{{ inventory_hostname == lookup('pipe', 'hostname') }}"
+  tasks:
+    - name: Nur Gäste und oracleolaf, keine Nodes, kein PBS
+      ansible.builtin.assert:
+        that: inventory_hostname not in groups['update_c']
+        fail_msg: "Für Nodes, track und pbs1: playbooks/update-nodes.yml"
+
+    - name: Offene Pakete ansehen
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail; apt-get update -qq &&
+          apt-get -s dist-upgrade | awk '/^(Inst|Remv)/ {print $1, $2}'
+        executable: /bin/bash
+      register: update_offen
+      changed_when: false
+      check_mode: false
+
+    - name: Liste zeigen
+      ansible.builtin.debug:
+        msg: "{{ update_offen.stdout_lines | default([], true) }}"
+
+    - name: Aktualisieren
+      when: not ansible_check_mode and update_offen.stdout_lines | length > 0
+      block:
+        - name: Stand vorher festhalten
+          ansible.builtin.include_tasks: tasks/stand.yml
+        - name: Stand vorher merken
+          ansible.builtin.set_fact:
+            update_ports_vorher: "{{ stand_ports }}"
+            update_units_vorher: "{{ stand_units }}"
+
+        # Docker-Hosts zusätzlich über die Container prüfen
+        - name: Docker vorhanden?
+          ansible.builtin.stat:
+            path: /usr/bin/docker
+          register: update_docker
+        - name: Container vorher ansehen
+          ansible.builtin.include_tasks: tasks/container.yml
+          when: update_docker.stat.exists
+        - name: Container vorher merken
+          ansible.builtin.set_fact:
+            update_kaputt_vorher: "{{ container_kaputt | default([]) | map('split', '|') | map('first') | list }}"
+
+        - name: Snapshot anlegen
+          ansible.builtin.include_tasks: tasks/snapshot.yml
+          when: hostvars[inventory_hostname].vmid is defined
+
+        - name: Pakete einspielen (vorhandene Konfiguration bleibt)
+          ansible.builtin.apt:
+            upgrade: dist
+            lock_timeout: 300
+
+        - name: Neustart verlangt?
+          ansible.builtin.stat:
+            path: /var/run/reboot-required
+          register: update_reboot
+
+        - name: Neustart
+          ansible.builtin.reboot:
+            reboot_timeout: 600
+          when: update_reboot.stat.exists and not update_ist_steuerrechner
+
+        - name: Prüfen, ob alles wieder da ist
+          ansible.builtin.include_tasks: tasks/stand.yml
+          # Dienste brauchen nach dem Neustart etwas Zeit (z. B. wazuh-manager)
+        - name: Auf Ports und Dienste warten
+          ansible.builtin.include_tasks: tasks/warten.yml
+
+        - name: Container nachher ansehen
+          ansible.builtin.include_tasks: tasks/container.yml
+          when: update_docker.stat.exists
+
+        - name: Kein Container darf neu kaputt sein
+          vars:
+            neu: "{{ container_kaputt | map('split', '|') | map('first') | difference(update_kaputt_vorher) }}"
+          ansible.builtin.assert:
+            that: neu | length == 0
+            fail_msg: "Neu kaputt: {{ neu }}. Zurück: Snapshot {{ update_snapshot }}."
+          when: update_docker.stat.exists
+
+        - name: PatchMon den neuen Stand melden
+          ansible.builtin.command: patchmon-agent report
+          register: update_report
+          changed_when: false
+          failed_when: false
+
+        - name: Hinweise zum Nacharbeiten
+          ansible.builtin.debug:
+            msg:
+              - >-
+                {{ 'Steuerrechner: Neustart von Hand (sudo reboot).'
+                if update_reboot.stat.exists and update_ist_steuerrechner
+                else 'Neustart erledigt oder nicht nötig.' }}
+              - "{{ 'PatchMon-Meldung ging nicht.' if update_report.rc != 0 else 'PatchMon ist informiert.' }}"
+
+    - name: Anwendung von community-scripts vorhanden?
+      ansible.builtin.stat:
+        path: /usr/bin/update
+      register: update_cs
+
+    - name: Erinnerung an die Anwendung
+      ansible.builtin.debug:
+        msg: "Anwendung noch von Hand: im Gast 'update' ausführen."
+      when: update_cs.stat.exists

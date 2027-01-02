@@ -1,0 +1,34 @@
+---
+# Löscht die Snapshots eines Update-Tages, wenn nach einer Woche alles läuft.
+#   ansible-playbook playbooks/update-aufraeumen.yml -e welle=update_a -e datum=20270102
+- name: Update-Snapshots löschen
+  hosts: "{{ welle | default('nichts') }}"  # -e welle=...
+  gather_facts: false
+  vars:
+    snapshot_name: "pre_update_{{ datum | mandatory('-e datum=JJJJMMTT') }}"
+  tasks:
+    - name: Gäste im Cluster abfragen
+      ansible.builtin.command: pvesh get /cluster/resources --type vm --output-format json
+      delegate_to: trick
+      become: true
+      run_once: true
+      register: cluster
+      changed_when: false
+
+    - name: Snapshot löschen, falls vorhanden
+      when: hostvars[inventory_hostname].vmid is defined
+      vars:
+        gast: >-
+          {{ cluster.stdout | from_json
+             | selectattr('vmid', 'equalto', hostvars[inventory_hostname].vmid | int) | first }}
+        befehl: "{{ 'pct' if gast.type == 'lxc' else 'qm' }}"
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail; if {{ befehl }} listsnapshot {{ gast.vmid }} | grep -qw {{ snapshot_name }};
+          then {{ befehl }} delsnapshot {{ gast.vmid }} {{ snapshot_name }} && echo weg; fi
+        executable: /bin/bash
+      delegate_to: "{{ gast.node }}"
+      become: true
+      throttle: 1
+      register: geloescht
+      changed_when: "'weg' in geloescht.stdout"

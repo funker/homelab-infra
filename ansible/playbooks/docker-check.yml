@@ -1,0 +1,37 @@
+---
+# Nur lesend: Welche Container laufen nicht oder sind "unhealthy"?
+#   ansible-playbook playbooks/docker-check.yml
+# Updates für Images meldet WUD an Home Assistant, nicht PatchMon.
+- name: Container prüfen (vmdocker, baptist)
+  hosts: "{{ welle | default('vmdocker:baptist') }}"
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Container ansehen
+      ansible.builtin.include_tasks: tasks/container.yml
+
+    - name: Ergebnis
+      ansible.builtin.assert:
+        that: container_kaputt | length == 0
+        fail_msg: "Nicht in Ordnung: {{ container_kaputt }}"
+        success_msg: "Alle Container in Ordnung."
+
+- name: Container prüfen (am-nas-1)
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Container ansehen
+      ansible.builtin.command: >-
+        ssh am-nas-1 "/usr/local/bin/docker ps -a --format '{% raw %}{{.Names}}|{{.Status}}{% endraw %}'"
+      register: nas
+      changed_when: false
+      check_mode: false
+      when: welle is not defined
+
+    - name: Ergebnis
+      vars:
+        kaputt: "{{ nas.stdout_lines | reject('search', '\\|(Up|Exited \\(0\\))') | list + nas.stdout_lines | select('search', 'unhealthy') | list | unique }}"
+      ansible.builtin.assert:
+        that: kaputt | length == 0
+        fail_msg: "Nicht in Ordnung (am-nas-1 nachts aus ist normal): {{ kaputt }}"
+      when: welle is not defined
